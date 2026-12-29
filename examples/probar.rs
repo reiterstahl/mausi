@@ -68,13 +68,18 @@ fn main() {
     let texto = std::fs::read_to_string(archivo).unwrap_or_default();
     println!("{texto}");
     let saltar = texto.contains("saltar = si");
-    // Los iguales se guardan por orden de izquierda a derecha.
-    let lugares =
-        texto.lines().skip_while(|l| !l.starts_with('[')).filter_map(|l| l.split_once('='));
+    let mut lugares: Vec<(&str, Vec<f64>)> = texto
+        .lines()
+        .skip_while(|l| !l.starts_with('['))
+        .filter_map(|l| l.split_once('='))
+        .map(|(id, v)| (id, v.split_whitespace().map(|n| n.parse().unwrap()).collect()))
+        .collect();
+    // De izquierda a derecha, igual que los monitores.
+    lugares.sort_by(|a, b| a.1[1].total_cmp(&b.1[1]));
     let ps: Vec<Pantalla> = lugares
+        .into_iter()
         .zip(&rs)
-        .map(|((id, v), r)| {
-            let n: Vec<f64> = v.split_whitespace().map(|n| n.parse().unwrap()).collect();
+        .map(|((id, n), r)| {
             let px = Px { x: r.left, y: r.top, ancho: r.right - r.left, alto: r.bottom - r.top };
             Pantalla { id: id.into(), nombre: "".into(), px, diagonal: n[0], x: n[1], y: n[2] }
         })

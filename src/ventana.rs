@@ -9,7 +9,7 @@ use nucleo::geometria::{self, DIAGONAL_MAXIMA, DIAGONAL_MINIMA, Pantalla};
 use nucleo::idioma::{Idioma, Textos};
 use nucleo::marca::{self, Pose};
 use std::cell::RefCell;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -267,11 +267,25 @@ fn cargar_icono(cual: usize, medida: SYSTEM_METRICS_INDEX) -> HICON {
     }
 }
 
-pub fn ejecutar(segundo_plano: bool, simulados: bool) {
+pub fn ejecutar(segundo_plano: bool, relevo: bool, simulados: bool) {
     unsafe {
         // Uno solo a la vez: el segundo le pide al primero que muestre la ventana.
-        let _unico = CreateMutexW(None, false, w!("Local\\MouserUnico"));
-        if GetLastError() == ERROR_ALREADY_EXISTS {
+        // Si queda libre, la marca es de este proceso hasta que termine.
+        let ocupado = || {
+            let unico = CreateMutexW(None, false, w!("Local\\MouserUnico"));
+            let ocupado = GetLastError() == ERROR_ALREADY_EXISTS;
+            if ocupado && let Ok(h) = unico {
+                _ = CloseHandle(h);
+            }
+            ocupado
+        };
+        let limite = Instant::now() + Duration::from_secs(if relevo { 5 } else { 0 });
+        let mut hay_otro = ocupado();
+        while hay_otro && Instant::now() < limite {
+            std::thread::sleep(Duration::from_millis(5));
+            hay_otro = ocupado();
+        }
+        if hay_otro {
             if let Ok(h) = FindWindowW(CLASE, None)
                 && !segundo_plano
             {
@@ -563,11 +577,16 @@ unsafe extern "system" fn atender(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
             WM_ACTIVATE if w.0 & 0xFFFF == 0 => _ = con(App::confirmar_escrito),
             WM_CLOSE => {
                 con(App::confirmar_escrito);
+                let abierta = IsWindowVisible(hwnd).as_bool();
                 _ = ShowWindow(hwnd, SW_HIDE);
-                // En segundo plano no se queda con nada de la tarjeta gráfica.
                 con(|a| {
                     (a.pintor, a.encima, a.aviso, a.entrada) = (None, None, None, Entrada::Quieta)
                 });
+                // El controlador de la tarjeta gráfica queda en memoria hasta que termina el proceso
+                // (unos 60 MB). Por eso sigue en segundo plano uno nuevo, que no lo cargó.
+                if abierta && con(|a| a.guia.is_none()) == Some(true) && sistema::relevar() {
+                    _ = DestroyWindow(hwnd);
+                }
                 return hecho;
             }
             WM_TIMER if w.0 == ANIMAR => {

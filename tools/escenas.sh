@@ -128,3 +128,19 @@ sesion() {
   bien "sin guardar lo que estaba a medias" '[[ $antes == "$(cat "$APP")" ]] && probar'
   bien "no quedan temporales" '[[ $(ls "$(dirname "$APP")" | wc -l) == 1 ]]'
 }
+
+relevo() {
+  local antes viejo nuevo; antes=$(cat "$APP")
+  proceso() { grep -lsa '[\]mouser[.]exe' /proc/[0-9]*/cmdline | cut -d/ -f3 | sort | tr '\n' ' '; }
+  for v in 1 2 3; do
+    viejo=$(proceso); xdotool key Escape
+    espera "! visible '^Mouser\$'"; sleep 1.5; nuevo=$(proceso)
+    echo "de $viejo a $nuevo"
+    bien "al cerrar la ventana sigue uno nuevo ($v)" '[[ -n $nuevo && $nuevo != "$viejo" && $(wc -w <<<"$nuevo") == 1 ]]'
+    timeout 15 wine mouser.exe >/dev/null 2>&1
+    bien "y vuelve a abrir la ventana ($v)" "espera \"visible '^Mouser\\$'\""; sleep 1
+    W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1)
+  done
+  foto relevo; xdotool key Escape; sleep 1.5
+  bien "con el mismo acomodo y la misma altura" '[[ $antes == "$(cat "$APP")" ]] && probar'
+}
