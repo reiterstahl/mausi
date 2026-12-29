@@ -11,7 +11,7 @@ A tiny Windows app with one obsession: your cursor moves from one monitor to the
 
 Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and **[Pidi](https://github.com/reiterstahl/pidi)**, the PDF reader.
 
-**[⬇ Download Mouser 0.2.0 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.0/mouser.exe)**
+**[⬇ Download Mouser 0.2.1 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.1/mouser.exe)**
 
 [All versions](https://github.com/reiterstahl/mouser/releases)
 
@@ -63,9 +63,21 @@ Mouser arranges them in millimeters, the way they sit on your desk.
 - **In English or Spanish**, following Windows. Right-click the icon next to the clock to choose the other one.
 - **Pause** it from the icon next to the clock, to compare or whenever you need to.
 
+## What it uses
+
+Measured on a Windows 11 PC with a GeForce RTX 4070 Ti SUPER and two 4K monitors:
+
+| | Private memory | Processor |
+|---|---:|---:|
+| **In the background, mouse still** | **3.5 MB** | **0%** |
+| In the background, mouse moving nonstop | 3.5 MB | 0.1% |
+| With the window open | 66 MB | |
+
+Nearly all of what the window takes is the graphics card's driver. When you close it, Mouser carries on in a new process that doesn't load the driver, and goes back to 3.5 MB.
+
 ## Status
 
-**Version 0.2.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
+**Version 0.2.1**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
 
 For now:
 
@@ -132,7 +144,8 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | Session | Pausing and resuming very fast, and unlocking with the guide line open | Pass under Wine |
 | Unplugged monitor | When it comes back, so does its arrangement | Pass under Wine |
 | Like a person | Types diagonals, drags screens, uses the guide line, saves and cancels, hides the window and opens it again | Pass under Wine |
-| Real Windows | First real use, with two 4K monitors of different sizes | Works |
+| Closing and reopening the window | A single Mouser stays in the background, with the same arrangement | Pass under Wine and on Windows |
+| Real Windows | The 50 crossings between two 4K monitors, 27″ and 31.5″ | Pass. Worst difference: 0.09 mm |
 
 ## Technology
 
@@ -168,7 +181,7 @@ You only need Linux and Docker:
 ```bash
 tools/compilar.sh          # tests, lints and builds; leaves mouser.exe and its licenses in dist/
 tools/probar.sh            # uses it under Wine with two virtual monitors; saves screenshots in .cache/humo
-tools/probar.sh cruces     # just one part: cruces, ventana, sistema, aspecto, idiomas or sesion
+tools/probar.sh cruces     # just one part: cruces, ventana, sistema, aspecto, idiomas, sesion or relevo
 ```
 
 ## License

@@ -11,7 +11,7 @@ Una app mínima para Windows con una sola obsesión: que el cursor pase de un mo
 
 De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imágenes, y **[Pidi](https://github.com/reiterstahl/pidi)**, el lector de PDF.
 
-**[⬇ Descargar Mouser 0.2.0 para Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.0/mouser.exe)**
+**[⬇ Descargar Mouser 0.2.1 para Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.1/mouser.exe)**
 
 [Todas las versiones](https://github.com/reiterstahl/mouser/releases)
 
@@ -63,9 +63,21 @@ Mouser los acomoda en milímetros, como están en tu mesa.
 - **En español o en inglés**, según Windows. Se puede elegir otro con clic derecho en el icono junto al reloj.
 - **Pausa** desde el icono junto al reloj, para comparar o para lo que haga falta.
 
+## Cuánto ocupa
+
+Medido en una PC con Windows 11, una GeForce RTX 4070 Ti SUPER y dos monitores 4K:
+
+| | Memoria privada | Procesador |
+|---|---:|---:|
+| **En segundo plano, mouse quieto** | **3,5 MB** | **0 %** |
+| En segundo plano, moviendo el mouse sin parar | 3,5 MB | 0,1 % |
+| Con la ventana abierta | 66 MB | |
+
+Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al cerrarla, Mouser sigue en un proceso nuevo que no lo carga, y vuelve a los 3,5 MB.
+
 ## Estado
 
-**Versión 0.2.0**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
+**Versión 0.2.1**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
 
 Por ahora:
 
@@ -132,7 +144,8 @@ La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,
 | Sesión | Pausar y reactivar muy rápido, y desbloquear con la línea guía abierta | Pasa en Wine |
 | Monitor desenchufado | Al volver, vuelve su acomodo | Pasa en Wine |
 | Como una persona | Escribe diagonales, arrastra pantallas, usa la línea guía, guarda y cancela, esconde la ventana y la vuelve a abrir | Pasa en Wine |
-| Windows de verdad | Primer uso real, con dos monitores 4K de distinto tamaño | Funciona |
+| Cerrar y reabrir la ventana | Sigue un solo Mouser en segundo plano, con el mismo acomodo | Pasa en Wine y en Windows |
+| Windows de verdad | Los 50 cruces entre dos monitores 4K, de 27″ y 31,5″ | Pasa. Peor diferencia: 0,09 mm |
 
 ## Tecnología
 
@@ -168,7 +181,7 @@ Solo hacen falta Linux y Docker:
 ```bash
 tools/compilar.sh          # pruebas, clippy y compilación; deja mouser.exe y sus licencias en dist/
 tools/probar.sh            # lo usa en Wine con dos monitores virtuales; guarda capturas en .cache/humo
-tools/probar.sh cruces     # una sola parte: cruces, ventana, sistema, aspecto, idiomas o sesion
+tools/probar.sh cruces     # una sola parte: cruces, ventana, sistema, aspecto, idiomas, sesion o relevo
 ```
 
 ## Licencia
