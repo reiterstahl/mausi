@@ -61,6 +61,9 @@ pub const DIAGONAL_MAXIMA: f64 = 120.0;
 const TOLERANCIA: f64 = 3.0;
 /// Cuánto borde comparten, como mínimo, dos monitores que se tocan.
 const CONTACTO: f64 = 20.0;
+/// Hasta qué separación dos pantallas cuentan como vecinas. Es menos de lo que mide cualquiera: en un
+/// hueco más grande podría haber otra.
+const SEPARACION: f64 = 40.0;
 
 impl Pantalla {
     pub fn mm_por_px(&self) -> f64 {
@@ -117,7 +120,32 @@ fn salida(p: &Px, desde: (i32, i32), hacia: (i32, i32)) -> Lado {
     mejor.1
 }
 
-/// El monitor que hay del otro lado de un borde, a esa altura. Con `saltar`, si justo ahí no hay
+/// Si se puede pasar directo de una a la otra por algún tramo del borde.
+fn se_tocan(a: &Pantalla, b: &Pantalla) -> bool {
+    let en_x = a.derecha().min(b.derecha()) - a.x.max(b.x);
+    let en_y = a.abajo().min(b.abajo()) - a.y.max(b.y);
+    en_x.max(en_y) > 0.0 && en_x.min(en_y) >= -SEPARACION
+}
+
+/// Si se llega de una a otra pasando solo por pantallas vecinas.
+fn hay_camino(ps: &[Pantalla], a: usize, b: usize) -> bool {
+    let n = ps.len().min(64);
+    let (mut vistas, mut nuevas) = (0u64, 1u64 << a.min(63));
+    while nuevas != 0 {
+        let i = nuevas.trailing_zeros() as usize;
+        vistas |= 1 << i;
+        for (j, p) in ps.iter().enumerate().take(n) {
+            if vistas >> j & 1 == 0 && se_tocan(&ps[i], p) {
+                nuevas |= 1 << j;
+            }
+        }
+        nuevas &= !vistas;
+    }
+    vistas >> b.min(63) & 1 == 1
+}
+
+/// El monitor que hay del otro lado de un borde, a esa altura. Un hueco solo se atraviesa para llegar a
+/// una pantalla suelta, que de otra forma quedaría inalcanzable. Con `saltar`, si justo ahí no hay
 /// ninguno, vale el más cercano de ese lado.
 fn vecino(
     ps: &[Pantalla],
@@ -127,7 +155,7 @@ fn vecino(
     saltar: bool,
 ) -> Option<usize> {
     let de = &ps[a];
-    let mut mejor: Option<(f64, f64, usize)> = None;
+    let mut mejor: Option<(f64, usize)> = None;
     for (i, b) in ps.iter().enumerate().filter(|(i, _)| *i != a) {
         let (cx, cy) = (b.x + b.ancho() / 2.0, b.y + b.alto() / 2.0);
         let (esta, lejos, tramo, punto) = match lado {
@@ -141,11 +169,15 @@ fn vecino(
         if !esta || (desvio > 0.0 && !saltar) {
             continue;
         }
-        if mejor.is_none_or(|(d, l, _)| (desvio, lejos) < (d, l)) {
-            mejor = Some((desvio, lejos, i));
+        let distancia = f64::hypot(desvio, lejos.max(0.0));
+        if mejor.is_some_and(|(d, _)| d <= distancia) {
+            continue;
+        }
+        if saltar || lejos <= SEPARACION || !hay_camino(ps, a, i) {
+            mejor = Some((distancia, i));
         }
     }
-    mejor.map(|(_, _, i)| i)
+    mejor.map(|(_, i)| i)
 }
 
 /// Decide un movimiento. `desde` es donde está el cursor; `hacia`, donde Windows lo quiere poner,
@@ -188,14 +220,18 @@ pub fn mover(ps: &[Pantalla], desde: (i32, i32), hacia: (i32, i32), saltar: bool
     Paso::A(x, y)
 }
 
+/// El monitor principal es el que Windows pone en (0, 0).
+pub fn principal(ps: &[Pantalla]) -> usize {
+    ps.iter().position(|p| p.px.x == 0 && p.px.y == 0).unwrap_or(0)
+}
+
 /// Primer acomodo, a partir del que tiene Windows: mismos lados, y a la altura en que coinciden las
 /// mitades del borde compartido.
 pub fn acomodar(ps: &mut [Pantalla]) {
     if ps.is_empty() {
         return;
     }
-    // El principal es el que Windows pone en (0, 0).
-    let primero = ps.iter().position(|p| p.px.x == 0 && p.px.y == 0).unwrap_or(0);
+    let primero = principal(ps);
     (ps[primero].x, ps[primero].y) = (0.0, 0.0);
     let mut puestos = vec![primero];
     while puestos.len() < ps.len() {
@@ -225,6 +261,7 @@ pub fn acomodar(ps: &mut [Pantalla]) {
         }
         puestos.push(b);
     }
+    separar(ps, primero);
 }
 
 fn se_pisan(a: &Pantalla, b: &Pantalla) -> bool {
@@ -262,6 +299,15 @@ pub fn asentar(ps: &mut [Pantalla], i: usize) {
     }
     if let Some((_, x, y)) = mejor {
         (ps[i].x, ps[i].y) = (x, y);
+    }
+}
+
+/// Corre las que quedaron encimadas. La `fija` no se mueve.
+pub fn separar(ps: &mut [Pantalla], fija: usize) {
+    for _ in 0..ps.len() {
+        let pisada = |j: usize| (0..ps.len()).any(|k| k != j && se_pisan(&ps[j], &ps[k]));
+        let Some(j) = (0..ps.len()).find(|&j| j != fija && pisada(j)) else { return };
+        asentar(ps, j);
     }
 }
 
@@ -309,6 +355,7 @@ pub fn cambiar_diagonal(ps: &mut [Pantalla], i: usize, pulgadas: f64) {
             }
         }
     }
+    separar(ps, i);
 }
 
 /// Al arrastrar, acerca los bordes y los centros a los de los demás si quedan a menos de `margen`.
@@ -486,5 +533,128 @@ mod pruebas {
         ps[0].y = ps[1].y + 40.0;
         imantar(&mut ps, 0, 6.0);
         assert_eq!(ps[0].y, ps[1].y + 40.0);
+    }
+
+    /// Dos de 27" con una de 14" en el medio, centrada, y las tres parejas para Windows.
+    fn con_una_chica_en_el_medio() -> Vec<Pantalla> {
+        let mut ps = vec![
+            pantalla("a", 0, 0, 3840, 2160, 27.0),
+            pantalla("b", 3840, 0, 3840, 2160, 14.0),
+            pantalla("c", 7680, 0, 3840, 2160, 27.0),
+        ];
+        acomodar(&mut ps);
+        ps
+    }
+
+    #[test]
+    fn no_atraviesa_el_hueco_sobre_la_del_medio() {
+        let ps = con_una_chica_en_el_medio();
+        for y in [100, 2100] {
+            assert_eq!(mover(&ps, (3839, y), (3845, y), false), Paso::A(3839, y), "de a, en {y}");
+            assert_eq!(mover(&ps, (7680, y), (7674, y), false), Paso::A(7680, y), "de c, en {y}");
+            // Con el salto, va a la más cercana, que es la del medio.
+            let Paso::A(x, _) = mover(&ps, (3839, y), (3845, y), true) else { panic!() };
+            assert!(ps[1].px.contiene((x, y)));
+        }
+        let Paso::A(x, _) = mover(&ps, (3839, 1080), (3845, 1080), false) else { panic!() };
+        assert!(ps[1].px.contiene((x, 1080)));
+    }
+
+    #[test]
+    fn a_una_suelta_se_llega_igual() {
+        // La del medio se llevó arriba de «a», y «c» quedó sola, lejos.
+        let mut ps = con_una_chica_en_el_medio();
+        (ps[1].x, ps[1].y) = (ps[0].x, ps[0].y - ps[1].alto());
+        assert!(!hay_camino(&ps, 0, 2) && hay_camino(&ps, 0, 1));
+        let Paso::A(x, y) = mover(&ps, (3839, 1080), (3845, 1080), false) else { panic!() };
+        assert!(ps[2].px.contiene((x, y)));
+    }
+
+    /// Miles de escritorios al azar, de dos a cinco pantallas, sacudidos como lo haría una persona.
+    #[test]
+    fn escritorios_al_azar() {
+        let mut semilla = 0x9E37_79B9_7F4A_7C15u64;
+        let mut azar = |hasta: u64| {
+            semilla ^= semilla << 13;
+            semilla ^= semilla >> 7;
+            semilla ^= semilla << 17;
+            semilla % hasta
+        };
+        const MEDIDAS: [(i32, i32); 6] =
+            [(1920, 1080), (2560, 1440), (3840, 2160), (3440, 1440), (1080, 1920), (2160, 3840)];
+        for vuelta in 0..3000 {
+            let mut ps: Vec<Pantalla> = Vec::new();
+            let mut x = 0;
+            for i in 0..2 + azar(4) {
+                let (ancho, alto) = MEDIDAS[azar(6) as usize];
+                let y = if i == 0 { 0 } else { azar(1200) as i32 - 600 };
+                ps.push(pantalla(
+                    &i.to_string(),
+                    x,
+                    y,
+                    ancho,
+                    alto,
+                    11.0 + azar(300) as f64 / 10.0,
+                ));
+                x += ancho;
+            }
+            acomodar(&mut ps);
+            for _ in 0..azar(4) {
+                let i = azar(ps.len() as u64) as usize;
+                if azar(3) == 0 {
+                    cambiar_diagonal(&mut ps, i, 11.0 + azar(300) as f64 / 10.0);
+                } else {
+                    ps[i].x += azar(1600) as f64 - 800.0;
+                    ps[i].y += azar(1200) as f64 - 600.0;
+                    asentar(&mut ps, i);
+                }
+            }
+            for (i, a) in ps.iter().enumerate() {
+                assert!(!ps[..i].iter().any(|b| se_pisan(a, b)), "encimadas en {vuelta}");
+            }
+            let mut llega = vec![0u64; ps.len()];
+            for (i, a) in ps.iter().enumerate() {
+                llega[i] |= 1 << i;
+                let p = a.px;
+                for n in 0..=60 {
+                    let (px, py) = (p.x + (p.ancho - 1) * n / 60, p.y + (p.alto - 1) * n / 60);
+                    for (desde, hacia) in [
+                        ((p.x, py), (p.x - 4, py)),
+                        ((p.derecha() - 1, py), (p.derecha() + 3, py)),
+                        ((px, p.y), (px, p.y - 4)),
+                        ((px, p.abajo() - 1), (px, p.abajo() + 3)),
+                    ] {
+                        let Paso::A(x, y) = mover(&ps, desde, hacia, false) else { continue };
+                        let j = ps.iter().position(|q| q.px.contiene((x, y)));
+                        let j = j.expect("nunca queda afuera de las pantallas");
+                        llega[i] |= 1 << j;
+                        if j == i {
+                            continue;
+                        }
+                        // Cruza derecho, y sin pasar por arriba de un hueco si hay otro camino.
+                        let (de, a_donde) = (a.a_mm(desde), ps[j].a_mm((x, y)));
+                        let (dx, dy) = ((a_donde.0 - de.0).abs(), (a_donde.1 - de.1).abs());
+                        let margen = TOLERANCIA + 1.0;
+                        assert!(dx.min(dy) <= margen, "torcido en {vuelta}: {de:?} {a_donde:?}");
+                        assert!(
+                            se_tocan(a, &ps[j]) || !hay_camino(&ps, i, j),
+                            "saltó un hueco en {vuelta}"
+                        );
+                    }
+                }
+            }
+            // De cualquiera se llega a todas las que tienen camino.
+            for _ in 0..ps.len() {
+                for i in 0..ps.len() {
+                    let suma = (0..ps.len()).filter(|j| llega[i] >> j & 1 == 1);
+                    llega[i] = suma.fold(llega[i], |t, j| t | llega[j]);
+                }
+            }
+            for (i, llega) in llega.iter().enumerate() {
+                for j in (0..ps.len()).filter(|&j| hay_camino(&ps, i, j)) {
+                    assert!(llega >> j & 1 == 1, "de {i} a {j} no llega: {vuelta}");
+                }
+            }
+        }
     }
 }

@@ -83,6 +83,8 @@ pub struct Estado<'a> {
     pub escala: Escala,
     pub encima: Option<Zona>,
     pub pausado: bool,
+    /// Windows rechazó el enganche: ni activo ni en pausa.
+    pub rechazado: bool,
     pub saltar: bool,
     pub arranque: bool,
     /// Lo que se está escribiendo en la diagonal.
@@ -158,7 +160,7 @@ pub fn ventana(p: &Pintor, e: &Estado) {
         match z {
             Zona::Activo => {
                 p.placa(caja(c.x, c.y, 216.0, c.h), 18.0, PIEZA);
-                opcion(p, e, z, c, t.activo, !e.pausado);
+                opcion(p, e, z, c, t.activo, !e.pausado && !e.rechazado);
             }
             Zona::Pausa => opcion(p, e, z, c, t.en_pausa, e.pausado),
             Zona::Guia => {
@@ -174,6 +176,7 @@ pub fn ventana(p: &Pintor, e: &Estado) {
     }
     let (pie, color) = match e.aviso {
         Some(t) => (t, ACTIVO),
+        None if e.rechazado => (t.sin_enganche, ACTIVO),
         None => (t.pie, SUAVE),
     };
     texto(pie, 24.0, 612.0, 832.0, 24.0, letra(13.0, color));

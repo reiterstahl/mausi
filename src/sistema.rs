@@ -6,7 +6,7 @@ use std::ffi::c_void;
 use std::io;
 use std::path::PathBuf;
 use std::sync::LazyLock;
-use windows::Win32::Foundation::{CloseHandle, HWND};
+use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND};
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::Graphics::Direct2D::*;
 use windows::Win32::Graphics::DirectWrite::*;
@@ -106,26 +106,20 @@ fn orden_de_inicio() -> Option<HSTRING> {
     Some(HSTRING::from(orden))
 }
 
-/// Abre otro Mouser en segundo plano, que espera a que este termine. `false` si no se pudo.
-pub fn relevar() -> bool {
-    let Some(orden) = orden_de_inicio() else { return false };
-    let prueba = if std::env::args().skip(1).any(|a| a == "--prueba") { " --prueba" } else { "" };
-    let mut orden: Vec<u16> = orden.to_vec();
-    orden.extend(" --relevo".encode_utf16().chain(prueba.encode_utf16()).chain([0]));
+/// Abre otro Mouser en segundo plano, que le avisa a `ventana` cuando ya está trabajando.
+pub fn relevar(ventana: HWND, prueba: bool) -> Option<HANDLE> {
+    let prueba = if prueba { " --prueba" } else { "" };
+    let mut orden: Vec<u16> = orden_de_inicio()?.to_vec();
+    orden.extend(format!(" --relevo={}{prueba}\0", ventana.0 as usize).encode_utf16());
     let como = STARTUPINFOW { cb: size_of::<STARTUPINFOW>() as u32, ..Default::default() };
     let mut nuevo = PROCESS_INFORMATION::default();
     unsafe {
         let orden = Some(PWSTR(orden.as_mut_ptr()));
         let nada = PROCESS_CREATION_FLAGS(0);
-        if CreateProcessW(None, orden, None, None, false, nada, None, None, &como, &mut nuevo)
-            .is_err()
-        {
-            return false;
-        }
+        CreateProcessW(None, orden, None, None, false, nada, None, None, &como, &mut nuevo).ok()?;
         _ = CloseHandle(nuevo.hThread);
-        _ = CloseHandle(nuevo.hProcess);
     }
-    true
+    Some(nuevo.hProcess)
 }
 
 pub fn inicia_con_windows() -> bool {

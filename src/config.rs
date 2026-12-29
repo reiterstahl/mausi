@@ -3,7 +3,7 @@
 //! El acomodo se guarda por conjunto de monitores: la portátil sola, en la oficina y en casa tienen
 //! cada una el suyo, y girar un monitor también cuenta como otro.
 
-use crate::geometria::{DIAGONAL_MAXIMA, DIAGONAL_MINIMA, Pantalla, acomodar};
+use crate::geometria::{DIAGONAL_MAXIMA, DIAGONAL_MINIMA, Pantalla, acomodar, principal, separar};
 use crate::idioma::Idioma;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
@@ -134,10 +134,12 @@ impl Config {
     pub fn aplicar(&self, ps: &mut [Pantalla]) -> bool {
         let guardado = self.acomodos.get(&conjunto(ps));
         if let Some(g) = guardado.filter(|g| ps.iter().all(|p| g.contains_key(&p.id))) {
-            for p in ps {
+            for p in ps.iter_mut() {
                 let l = g[&p.id];
                 (p.diagonal, p.x, p.y) = (l.diagonal, l.x, l.y);
             }
+            // Hasta la 0.2.1 podían guardarse encimadas.
+            separar(ps, principal(ps));
             return true;
         }
         // La diagonal que se corrigió en otro acomodo sigue valiendo.

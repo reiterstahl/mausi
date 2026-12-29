@@ -1,6 +1,6 @@
 //! La ventana de configuración, la línea guía y el icono junto al reloj.
 
-use crate::gancho::Gancho;
+use crate::gancho::{Enganche, Gancho, Prueba};
 use crate::pintura::{FONDO, Pintor};
 use crate::vistas::{self, ALTO, ANCHO, Escala, Estado, Zona};
 use crate::{monitores, sistema};
@@ -9,12 +9,12 @@ use nucleo::geometria::{self, DIAGONAL_MAXIMA, DIAGONAL_MINIMA, Pantalla};
 use nucleo::idioma::{Idioma, Textos};
 use nucleo::marca::{self, Pose};
 use std::cell::RefCell;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::RemoteDesktop::WTSRegisterSessionNotification;
-use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::System::Threading::{CreateMutexW, TerminateProcess};
 use windows::Win32::UI::HiDpi::*;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::Shell::*;
@@ -27,10 +27,16 @@ const ESTILO: WINDOW_STYLE =
     WINDOW_STYLE(WS_OVERLAPPED.0 | WS_CAPTION.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0);
 const BANDEJA: u32 = WM_APP + 1;
 const MOSTRAR: u32 = WM_APP + 2;
+/// Cambió el estado del enganche.
+const ENGANCHE: u32 = WM_APP + 3;
+/// El Mouser nuevo ya está trabajando; `wparam` es su ventana.
+const RELEVADO: u32 = WM_APP + 4;
 const WM_MOUSELEAVE: u32 = 0x02A3;
 const SIN_AVISO: usize = 1;
 const REVISAR: usize = 2;
 const ANIMAR: usize = 3;
+const SIN_RELEVO: usize = 4;
+const ATAJO: i32 = 1;
 const M_ABRIR: usize = 1;
 const M_PAUSA: usize = 2;
 const M_ARRANQUE: usize = 3;
@@ -79,6 +85,16 @@ struct App {
     guia: Option<Guia>,
     /// El logo entra en movimiento al abrir la ventana.
     entrada: Entrada,
+    prueba: Prueba,
+    enganche: Enganche,
+    /// Lo último que se cambió no llegó al disco: vive solo en este proceso.
+    sin_guardar: bool,
+    /// Si Windows aceptó el atajo del teclado.
+    atajo: bool,
+    /// El Mouser al que este viene a relevar, hasta avisarle.
+    vengo_de: Option<HWND>,
+    /// El proceso que va a relevar a este, y si mientras tanto pidieron abrir la ventana.
+    me_releva: Option<(HANDLE, bool)>,
 }
 
 thread_local! {
@@ -106,6 +122,7 @@ impl App {
                 .map_or_else(|| Escala::para(&self.pantallas), |a| a.escala),
             encima: self.encima,
             pausado: self.config.pausado,
+            rechazado: self.enganche == Enganche::Rechazado,
             saltar: self.config.saltar,
             arranque: self.arranque,
             escrito: self.escrito.as_ref().map(|(t, _)| t.as_str()),
@@ -147,7 +164,9 @@ impl App {
     fn guardar(&mut self, bien: &str) {
         self.config.recordar(&self.pantallas);
         self.aplicar();
-        match sistema::guardar_config(&self.config) {
+        let r = sistema::guardar_config(&self.config);
+        self.sin_guardar = r.is_err();
+        match r {
             Ok(()) => self.avisar(bien),
             Err(e) => self.avisar(format!("{} {e}", self.textos().sin_guardar)),
         }
@@ -235,25 +254,62 @@ impl App {
         self.repintar();
     }
 
+    fn poner_atajo(&mut self) {
+        let teclas = MOD_CONTROL | MOD_ALT | MOD_SHIFT | MOD_NOREPEAT;
+        self.atajo =
+            unsafe { RegisterHotKey(Some(self.hwnd), ATAJO, teclas, u32::from(b'M')) }.is_ok();
+    }
+
+    fn quitar_atajo(&mut self) {
+        if std::mem::take(&mut self.atajo) {
+            _ = unsafe { UnregisterHotKey(Some(self.hwnd), ATAJO) };
+        }
+    }
+
+    /// Una notificación junto al reloj, para lo que se hace sin la ventana a la vista.
+    fn notificar(&self, t: &str) {
+        let mut d = NOTIFYICONDATAW {
+            cbSize: size_of::<NOTIFYICONDATAW>() as u32,
+            hWnd: self.hwnd,
+            uID: 1,
+            uFlags: NIF_INFO,
+            dwInfoFlags: NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME,
+            ..Default::default()
+        };
+        copiar(&mut d.szInfoTitle, "Mouser");
+        copiar(&mut d.szInfo, t);
+        _ = unsafe { Shell_NotifyIconW(NIM_MODIFY, &d) };
+    }
+
     fn icono(&self, que: NOTIFY_ICON_MESSAGE) {
-        let pausa = self.config.pausado;
+        let t = self.textos();
+        let (dibujo, t) = match (self.config.pausado, self.enganche) {
+            (true, _) => (2, t.icono_pausa),
+            (_, Enganche::Rechazado) => (2, t.icono_sin_enganche),
+            _ => (1, t.icono_activo),
+        };
         let mut d = NOTIFYICONDATAW {
             cbSize: size_of::<NOTIFYICONDATAW>() as u32,
             hWnd: self.hwnd,
             uID: 1,
             uFlags: NIF_MESSAGE | NIF_ICON | NIF_TIP,
             uCallbackMessage: BANDEJA,
-            hIcon: cargar_icono(if pausa { 2 } else { 1 }, SM_CXSMICON),
+            hIcon: cargar_icono(dibujo, SM_CXSMICON),
             ..Default::default()
         };
-        let t = if pausa { self.textos().icono_pausa } else { self.textos().icono_activo };
-        for (a, b) in d.szTip.iter_mut().zip(t.encode_utf16()) {
-            *a = b;
-        }
+        copiar(&mut d.szTip, t);
         unsafe {
             _ = Shell_NotifyIconW(que, &d);
             _ = DestroyIcon(d.hIcon);
         }
+    }
+}
+
+/// Copia un texto en un campo de Windows, que ya viene en cero, y deja el cero del final.
+fn copiar(campo: &mut [u16], t: &str) {
+    let entran = campo.len() - 1;
+    for (a, b) in campo[..entran].iter_mut().zip(t.encode_utf16()) {
+        *a = b;
     }
 }
 
@@ -267,25 +323,12 @@ fn cargar_icono(cual: usize, medida: SYSTEM_METRICS_INDEX) -> HICON {
     }
 }
 
-pub fn ejecutar(segundo_plano: bool, relevo: bool, simulados: bool) {
+pub fn ejecutar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) {
     unsafe {
-        // Uno solo a la vez: el segundo le pide al primero que muestre la ventana.
-        // Si queda libre, la marca es de este proceso hasta que termine.
-        let ocupado = || {
-            let unico = CreateMutexW(None, false, w!("Local\\MouserUnico"));
-            let ocupado = GetLastError() == ERROR_ALREADY_EXISTS;
-            if ocupado && let Ok(h) = unico {
-                _ = CloseHandle(h);
-            }
-            ocupado
-        };
-        let limite = Instant::now() + Duration::from_secs(if relevo { 5 } else { 0 });
-        let mut hay_otro = ocupado();
-        while hay_otro && Instant::now() < limite {
-            std::thread::sleep(Duration::from_millis(5));
-            hay_otro = ocupado();
-        }
-        if hay_otro {
+        // Uno solo a la vez: el segundo le pide al primero que muestre la ventana. Un relevo convive
+        // un momento con el que lo abrió.
+        let _unico = CreateMutexW(None, false, w!("Local\\MouserUnico"));
+        if GetLastError() == ERROR_ALREADY_EXISTS && relevo.is_none() {
             if let Ok(h) = FindWindowW(CLASE, None)
                 && !segundo_plano
             {
@@ -297,7 +340,7 @@ pub fn ejecutar(segundo_plano: bool, relevo: bool, simulados: bool) {
             }
             return;
         }
-        if let Err(e) = arrancar(segundo_plano, simulados) {
+        if let Err(e) = arrancar(segundo_plano, relevo, prueba) {
             let t = HSTRING::from(format!(
                 "{} {}",
                 sistema::idioma_de_windows().textos().sin_arrancar,
@@ -314,7 +357,7 @@ pub fn ejecutar(segundo_plano: bool, relevo: bool, simulados: bool) {
     }
 }
 
-unsafe fn arrancar(segundo_plano: bool, simulados: bool) -> Result<()> {
+unsafe fn arrancar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) -> Result<()> {
     unsafe {
         let modulo: HINSTANCE = GetModuleHandleW(None)?.into();
         let mut clase = WNDCLASSEXW {
@@ -357,7 +400,7 @@ unsafe fn arrancar(segundo_plano: bool, simulados: bool) -> Result<()> {
         }
         let mut app = App {
             hwnd,
-            gancho: Gancho::arrancar(simulados),
+            gancho: Gancho::arrancar(hwnd, ENGANCHE, prueba),
             config: sistema::leer_config(),
             pantallas: Vec::new(),
             elegida: 0,
@@ -369,9 +412,19 @@ unsafe fn arrancar(segundo_plano: bool, simulados: bool) -> Result<()> {
             arranque,
             guia: None,
             entrada: Entrada::Quieta,
+            prueba,
+            enganche: Enganche::Quitado,
+            sin_guardar: false,
+            atajo: false,
+            vengo_de: relevo.map(|h| HWND(h as *mut _)),
+            me_releva: None,
         };
         app.revisar();
-        app.icono(NIM_ADD);
+        // Un relevo recién aparece cuando ya está trabajando.
+        if relevo.is_none() {
+            app.icono(NIM_ADD);
+            app.poner_atajo();
+        }
         APP.set(Some(app));
         if !segundo_plano {
             mostrar(hwnd);
@@ -583,9 +636,20 @@ unsafe extern "system" fn atender(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
                     (a.pintor, a.encima, a.aviso, a.entrada) = (None, None, None, Entrada::Quieta)
                 });
                 // El controlador de la tarjeta gráfica queda en memoria hasta que termina el proceso
-                // (unos 60 MB). Por eso sigue en segundo plano uno nuevo, que no lo cargó.
-                if abierta && con(|a| a.guia.is_none()) == Some(true) && sistema::relevar() {
-                    _ = DestroyWindow(hwnd);
+                // (unos 60 MB). Por eso lo releva uno nuevo, que no lo cargó. Este sigue corrigiendo el
+                // cursor hasta que el otro avise que ya lo hace.
+                if abierta {
+                    con(|a| {
+                        let puede = a.guia.is_none()
+                            && !a.sin_guardar
+                            && a.enganche != Enganche::Rechazado
+                            && a.me_releva.is_none();
+                        if puede && let Some(p) = sistema::relevar(hwnd, a.prueba.simulados) {
+                            a.me_releva = Some((p, false));
+                            a.quitar_atajo();
+                            SetTimer(Some(hwnd), SIN_RELEVO, 5000, None);
+                        }
+                    });
                 }
                 return hecho;
             }
@@ -611,6 +675,68 @@ unsafe extern "system" fn atender(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
                 con(App::revisar);
                 return hecho;
             }
+            RELEVADO => {
+                let Some(Some((proceso, abrir))) = con(|a| a.me_releva.take()) else {
+                    return hecho;
+                };
+                _ = CloseHandle(proceso);
+                if abrir {
+                    let nueva = HWND(w.0 as *mut _);
+                    let mut suyo = 0;
+                    if GetWindowThreadProcessId(nueva, Some(&mut suyo)) != 0 {
+                        _ = AllowSetForegroundWindow(suyo);
+                    }
+                    _ = PostMessageW(Some(nueva), MOSTRAR, WPARAM(0), LPARAM(0));
+                }
+                _ = DestroyWindow(hwnd);
+                return hecho;
+            }
+            // El nuevo no arrancó, o Windows no le dejó ver el ratón: sigue este.
+            WM_TIMER if w.0 == SIN_RELEVO => {
+                _ = KillTimer(Some(hwnd), SIN_RELEVO);
+                if let Some(Some((proceso, abrir))) = con(|a| a.me_releva.take()) {
+                    _ = TerminateProcess(proceso, 1);
+                    _ = CloseHandle(proceso);
+                    con(App::poner_atajo);
+                    if abrir {
+                        mostrar(hwnd);
+                    }
+                }
+                return hecho;
+            }
+            ENGANCHE => {
+                let sobra = con(|a| {
+                    a.enganche = Enganche::leer(w.0);
+                    if let Some(viejo) = a.vengo_de {
+                        if a.enganche == Enganche::Rechazado {
+                            return true;
+                        }
+                        a.vengo_de = None;
+                        _ = PostMessageW(Some(viejo), RELEVADO, WPARAM(hwnd.0 as usize), LPARAM(0));
+                        a.icono(NIM_ADD);
+                        a.poner_atajo();
+                    } else {
+                        a.icono(NIM_MODIFY);
+                    }
+                    a.repintar();
+                    false
+                });
+                if sobra == Some(true) {
+                    _ = DestroyWindow(hwnd);
+                }
+                return hecho;
+            }
+            WM_HOTKEY => {
+                cerrar_guia(false);
+                let a_la_vista = IsWindowVisible(hwnd).as_bool();
+                con(|a| {
+                    a.pausar(!a.config.pausado);
+                    if !a_la_vista && let Some(t) = &a.aviso {
+                        a.notificar(t);
+                    }
+                });
+                return hecho;
+            }
             WM_TIMER if w.0 == SIN_AVISO => {
                 _ = KillTimer(Some(hwnd), w.0);
                 con(|a| {
@@ -632,6 +758,13 @@ unsafe extern "system" fn atender(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
             {
                 SetTimer(Some(hwnd), REVISAR, 600, None);
             }
+            // Con el relevo en camino, abrir la ventana le toca al nuevo.
+            MOSTRAR | BANDEJA if con(|a| a.me_releva.is_some()) == Some(true) => {
+                if m == MOSTRAR || l.0 as u32 == WM_LBUTTONUP {
+                    con(|a| a.me_releva = a.me_releva.map(|(p, _)| (p, true)));
+                }
+                return hecho;
+            }
             MOSTRAR => {
                 mostrar(hwnd);
                 return hecho;
@@ -649,7 +782,9 @@ unsafe extern "system" fn atender(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
                 PostQuitMessage(0);
                 return hecho;
             }
-            _ if m == bandeja_nueva() => _ = con(|a| a.icono(NIM_ADD)),
+            _ if m == bandeja_nueva() => {
+                con(|a| a.vengo_de.is_none().then(|| a.icono(NIM_ADD)));
+            }
             _ => {}
         }
         DefWindowProcW(hwnd, m, w, l)
@@ -658,9 +793,9 @@ unsafe extern "system" fn atender(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
 
 unsafe fn menu(hwnd: HWND) {
     unsafe {
-        let Some((pausado, arranque, idioma, t)) = con(|a| {
+        let Some((pausado, arranque, idioma, t, atajo)) = con(|a| {
             a.arranque = sistema::inicia_con_windows();
-            (a.config.pausado, a.arranque, a.config.idioma, a.textos())
+            (a.config.pausado, a.arranque, a.config.idioma, a.textos(), a.atajo)
         }) else {
             return;
         };
@@ -670,7 +805,8 @@ unsafe fn menu(hwnd: HWND) {
             _ = AppendMenuW(m, MF_STRING | marca(si), id, &HSTRING::from(texto));
         };
         renglon(menu, M_ABRIR, t.acomodar, false);
-        renglon(menu, M_PAUSA, t.en_pausa, pausado);
+        let tecla = if atajo { format!("\t{}", t.atajo) } else { String::new() };
+        renglon(menu, M_PAUSA, &format!("{}{tecla}", t.en_pausa), pausado);
         renglon(menu, M_ARRANQUE, t.arranque, arranque);
         if let Ok(idiomas) = CreatePopupMenu() {
             // Cada idioma con su propio nombre: así lo encuentra quien no entiende el actual.
@@ -693,7 +829,10 @@ unsafe fn menu(hwnd: HWND) {
         _ = DestroyMenu(menu);
         match elegido.0 as usize {
             M_ABRIR => mostrar(hwnd),
-            M_PAUSA => _ = con(|a| a.pausar(!pausado)),
+            M_PAUSA => {
+                cerrar_guia(false);
+                con(|a| a.pausar(!pausado));
+            }
             M_ARRANQUE => _ = con(App::cambiar_arranque),
             i @ M_IDIOMA.. if i - M_IDIOMA < IDIOMAS.len() => {
                 con(|a| {

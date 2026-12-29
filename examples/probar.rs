@@ -3,7 +3,7 @@
 //!
 //! `probar` mide 50 cruces. `probar jaula` encierra el cursor en un monitor, como hacen los juegos, y
 //! comprueba que Mouser lo respete. `probar menu` abre el menú del icono y `probar desbloqueo` avisa que se
-//! desbloqueó la sesión. `probar boton` cruza con el botón apretado, como al arrastrar.
+//! desbloqueó la sesión. `probar reabrir` cierra la ventana y la pide enseguida. `probar boton` cruza con el botón apretado, como al arrastrar.
 
 #[cfg(not(windows))]
 fn main() {}
@@ -42,6 +42,7 @@ fn main() {
     let modo = std::env::args().nth(1).unwrap_or_default();
     let aviso = match modo.as_str() {
         "menu" => Some((WM_APP + 1, 0, WM_RBUTTONUP as isize)),
+        "reabrir" => Some((WM_CLOSE, 0, 0)),
         "desbloqueo" => Some((WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK as usize, 1)),
         _ => None,
     };
@@ -49,6 +50,11 @@ fn main() {
         unsafe {
             let h = FindWindowW(w!("MouserVentana"), None).expect("Mouser no está abierto");
             PostMessageW(Some(h), mensaje, WPARAM(w), LPARAM(l)).unwrap();
+            if modo == "reabrir" {
+                // Como un segundo Mouser que se abre justo en medio del relevo.
+                std::thread::sleep(Duration::from_millis(5));
+                PostMessageW(Some(h), WM_APP + 2, WPARAM(0), LPARAM(0)).unwrap();
+            }
         }
         return;
     }
