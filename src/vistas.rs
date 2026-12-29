@@ -2,6 +2,7 @@
 
 use crate::pintura::*;
 use nucleo::geometria::Pantalla;
+use nucleo::idioma::Textos;
 use nucleo::marca::Pose;
 
 pub const ANCHO: f32 = 880.0;
@@ -88,6 +89,7 @@ pub struct Estado<'a> {
     pub escrito: Option<&'a str>,
     pub aviso: Option<&'a str>,
     pub logo: Pose,
+    pub textos: &'static Textos,
 }
 
 pub fn zona(e: &Estado, x: f32, y: f32) -> Option<Zona> {
@@ -101,11 +103,6 @@ pub fn zona(e: &Estado, x: f32, y: f32) -> Option<Zona> {
     })
 }
 
-pub fn numero(n: f64) -> String {
-    let t = format!("{n:.1}");
-    t.strip_suffix(".0").unwrap_or(&t).replace('.', ",")
-}
-
 fn letra(tam: f32, color: Color) -> Letra {
     Letra { tam, fuerte: false, color, centrada: false }
 }
@@ -117,9 +114,8 @@ fn titulo(tam: f32, color: Color) -> Letra {
 pub fn ventana(p: &Pintor, e: &Estado) {
     let texto = |t: &str, x: f32, y: f32, w: f32, h: f32, l: Letra| p.texto(t, caja(x, y, w, h), l);
     p.logo(24.0, 16.0, 34.0, e.logo);
-    let lema =
-        "Acomodá las pantallas como están en tu mesa: el cursor va a cruzar a la misma altura.";
-    texto(lema, 24.0, 61.0, 600.0, 24.0, letra(13.5, SUAVE));
+    let t = e.textos;
+    texto(t.lema, 24.0, 61.0, 600.0, 24.0, letra(13.5, SUAVE));
 
     p.placa(MESA, 14.0, HUNDIDO);
     let orden = (0..e.pantallas.len()).filter(|&i| i != e.elegida).chain([e.elegida]);
@@ -132,13 +128,13 @@ pub fn ventana(p: &Pintor, e: &Estado) {
     if let Some(m) = e.pantallas.get(e.elegida) {
         let nombre = format!("{} · {}", e.elegida + 1, m.nombre);
         texto(&nombre, 44.0, 464.0, 380.0, 26.0, Letra { fuerte: true, ..letra(17.0, TEXTO) });
-        let posicion = if m.vertical() { "vertical" } else { "horizontal" };
-        let px = format!("{} × {} píxeles, {posicion}", m.px.ancho, m.px.alto);
+        let posicion = if m.vertical() { t.vertical } else { t.horizontal };
+        let px = format!("{} × {} {}, {posicion}", m.px.ancho, m.px.alto, t.pixeles);
         texto(&px, 44.0, 490.0, 380.0, 20.0, letra(13.5, SUAVE));
-        let cm = format!("{} × {} cm", numero(m.ancho() / 10.0), numero(m.alto() / 10.0));
+        let cm = format!("{} × {} cm", t.numero(m.ancho() / 10.0), t.numero(m.alto() / 10.0));
         texto(&cm, 44.0, 511.0, 380.0, 20.0, letra(13.5, SUAVE));
-        texto("Diagonal en pulgadas", 448.0, 462.0, 180.0, 22.0, letra(13.0, SUAVE));
-        texto("Mover de a 1 mm", 656.0, 462.0, 180.0, 22.0, letra(13.0, SUAVE));
+        texto(t.diagonal, 448.0, 462.0, 180.0, 22.0, letra(13.0, SUAVE));
+        texto(t.mover, 656.0, 462.0, 180.0, 22.0, letra(13.0, SUAVE));
         for (z, c) in FIJAS {
             match z {
                 Zona::Menos | Zona::Mas | Zona::Correr(..) => {
@@ -150,7 +146,7 @@ pub fn ventana(p: &Pintor, e: &Estado) {
                     let editando = e.escrito.is_some();
                     let trazo = if editando || e.encima == Some(z) { ACTIVO } else { BORDE };
                     p.contorno(c, 9.0, trazo, if editando { 2.0 } else { 1.0 });
-                    let t = e.escrito.map_or_else(|| numero(m.diagonal), |t| format!("{t}|"));
+                    let t = e.escrito.map_or_else(|| t.numero(m.diagonal), |t| format!("{t}|"));
                     p.texto(&t, c, titulo(16.0, TEXTO));
                 }
                 _ => {}
@@ -162,30 +158,23 @@ pub fn ventana(p: &Pintor, e: &Estado) {
         match z {
             Zona::Activo => {
                 p.placa(caja(c.x, c.y, 216.0, c.h), 18.0, PIEZA);
-                opcion(p, e, z, c, "Activo", !e.pausado);
+                opcion(p, e, z, c, t.activo, !e.pausado);
             }
-            Zona::Pausa => opcion(p, e, z, c, "En pausa", e.pausado),
+            Zona::Pausa => opcion(p, e, z, c, t.en_pausa, e.pausado),
             Zona::Guia => {
                 boton(p, e, z, c);
-                p.texto("Ajustar con la línea guía", c, titulo(14.0, TEXTO));
+                p.texto(t.linea_guia, c, titulo(14.0, TEXTO));
             }
-            Zona::Arranque => casilla(p, e, z, c, "Iniciar con Windows", e.arranque),
+            Zona::Arranque => casilla(p, e, z, c, t.arranque, e.arranque),
             Zona::Saltar => {
-                casilla(
-                    p,
-                    e,
-                    z,
-                    c,
-                    "Si al lado no hay pantalla, saltar a la más cercana",
-                    e.saltar,
-                );
+                casilla(p, e, z, c, t.saltar, e.saltar);
             }
             _ => {}
         }
     }
     let (pie, color) = match e.aviso {
         Some(t) => (t, ACTIVO),
-        None => ("Al cerrar esta ventana, Mouser sigue funcionando junto al reloj.", SUAVE),
+        None => (t.pie, SUAVE),
     };
     texto(pie, 24.0, 612.0, 832.0, 24.0, letra(13.0, color));
 }
@@ -211,7 +200,11 @@ fn pantalla(p: &Pintor, e: &Estado, i: usize) {
     if c.h > 90.0 && c.w > 70.0 {
         let renglon = |color| Letra { centrada: true, ..letra(12.5, color) };
         p.texto(&m.nombre, fila(cy + 4.0, 18.0), renglon(fuerte));
-        p.texto(&format!("{}″", numero(m.diagonal)), fila(cy + 22.0, 18.0), renglon(suave));
+        p.texto(
+            &format!("{}″", e.textos.numero(m.diagonal)),
+            fila(cy + 22.0, 18.0),
+            renglon(suave),
+        );
     }
 }
 
@@ -287,7 +280,7 @@ fn dibujo(p: &Pintor, z: Zona, c: Caja) {
 
 /// Una de las pantallas completas de la línea guía. Se dibuja en píxeles, pero con las medidas en
 /// milímetros: así se ve igual de grande en todos los monitores.
-pub fn guia(p: &Pintor, ps: &[Pantalla], i: usize, elegida: usize, punto: (f64, f64)) {
+pub fn guia(p: &Pintor, ps: &[Pantalla], i: usize, elegida: usize, punto: (f64, f64), t: &Textos) {
     let m = &ps[i];
     let k = m.mm_por_px();
     let px = |mm: f64| (mm / k) as f32;
@@ -317,17 +310,11 @@ pub fn guia(p: &Pintor, ps: &[Pantalla], i: usize, elegida: usize, punto: (f64, 
     p.placa(c, 4.0 * u, if es { ACTIVO } else { PIEZA });
     let (fuerte, suave) = if es { (TINTA, 0x4A1A10) } else { (TEXTO, SUAVE) };
     let fila = |y: f32, alto: f32| caja(c.x + 3.0 * u, c.y + y * u, c.w - 6.0 * u, alto * u);
-    let nombre = format!("{} · {} · {}″", i + 1, m.nombre, numero(m.diagonal));
+    let nombre = format!("{} · {} · {}″", i + 1, m.nombre, t.numero(m.diagonal));
     p.texto(&nombre, fila(4.0, 10.0), titulo(6.5 * u, fuerte));
-    let que =
-        if es { "Estás moviendo la línea de esta pantalla" } else { "Tab: mover la de esta" };
+    let que = if es { t.guia_esta } else { t.guia_otra };
     p.texto(que, fila(15.0, 8.0), titulo(4.6 * u, fuerte));
-    let renglones = [
-        "Llevá el mouse al borde entre las dos pantallas y mirá las líneas:",
-        "si quedan cortadas, usá ↑ y ↓ o la rueda hasta que sigan derecho.",
-        "Con Mayús, de a poquito.  Enter guarda.  Esc cancela.",
-    ];
-    for (n, t) in renglones.iter().enumerate() {
+    for (n, t) in t.guia_pasos.iter().enumerate() {
         let l = Letra { centrada: true, ..letra(4.1 * u, suave) };
         p.texto(t, fila(27.0 + 8.5 * n as f32, 8.0), l);
     }

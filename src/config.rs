@@ -4,6 +4,7 @@
 //! cada una el suyo, y girar un monitor también cuenta como otro.
 
 use crate::geometria::{DIAGONAL_MAXIMA, DIAGONAL_MINIMA, Pantalla, acomodar};
+use crate::idioma::Idioma;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, Write};
@@ -36,6 +37,8 @@ pub struct Config {
     pub pausado: bool,
     /// Donde no hay monitor al lado, pasar al más cercano.
     pub saltar: bool,
+    /// Sin elegir, el de Windows.
+    pub idioma: Option<Idioma>,
     acomodos: BTreeMap<String, BTreeMap<String, Lugar>>,
 }
 
@@ -62,6 +65,13 @@ impl Config {
             match (seccion, clave) {
                 (None, "pausado") => c.pausado = valor == "si",
                 (None, "saltar") => c.saltar = valor == "si",
+                (None, "idioma") => {
+                    c.idioma = match valor {
+                        "es" => Some(Idioma::Espanol),
+                        "en" => Some(Idioma::Ingles),
+                        _ => None,
+                    }
+                }
                 (None, _) => {}
                 (Some(s), id) => {
                     if let Some(lugar) = Lugar::leer(valor) {
@@ -77,9 +87,15 @@ impl Config {
         let si = |b: bool| if b { "si" } else { "no" };
         let mut t = format!(
             "# Mouser. En cada monitor: diagonal en pulgadas, y posicion horizontal y vertical en mm.\n\
-             pausado = {}\nsaltar = {}\n",
+             # For each monitor: diagonal in inches, then horizontal and vertical position in mm.\n\
+             pausado = {}\nsaltar = {}\nidioma = {}\n",
             si(self.pausado),
-            si(self.saltar)
+            si(self.saltar),
+            match self.idioma {
+                Some(Idioma::Espanol) => "es",
+                Some(Idioma::Ingles) => "en",
+                None => "windows",
+            }
         );
         for (nombre, lugares) in &self.acomodos {
             t += &format!("\n[{nombre}]\n");
@@ -93,9 +109,18 @@ impl Config {
     /// Solo reemplaza el archivo una vez escrito el acomodo completo.
     pub fn guardar(&self, destino: &Path) -> io::Result<()> {
         let nuevo = destino.with_extension(format!("{}.nuevo", std::process::id()));
-        // La creación exclusiva evita truncar un archivo o seguir un enlace preexistente.
-        let mut archivo = File::create_new(&nuevo)?;
-        let escrito = archivo.write_all(self.escribir().as_bytes());
+        // La creación exclusiva evita truncar un archivo o seguir un enlace preexistente. Si ya hay
+        // uno, quedó de otra vez que se cortó por la mitad: se saca, o no se podría guardar más.
+        let mut archivo = match File::create_new(&nuevo) {
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+                fs::remove_file(&nuevo)?;
+                File::create_new(&nuevo)?
+            }
+            otro => otro?,
+        };
+        // Al disco antes de reemplazar: un corte de luz no deja el archivo vacío.
+        let escrito =
+            archivo.write_all(self.escribir().as_bytes()).and_then(|_| archivo.sync_all());
         drop(archivo);
         let resultado = escrito.and_then(|_| fs::rename(&nuevo, destino));
         if resultado.is_err() {
@@ -174,19 +199,16 @@ mod pruebas {
     }
 
     #[test]
-    fn guardar_respeta_un_temporal_ajeno_y_limpia_el_propio_si_falla() {
+    fn guardar_no_se_traba_con_un_temporal_viejo_ni_deja_el_propio() {
         let dir = std::env::temp_dir().join(format!("mouser-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         let destino = dir.join("mouser.ini");
         let temporal = destino.with_extension(format!("{}.nuevo", std::process::id()));
         let c = Config { saltar: true, ..Config::default() };
         fs::write(&destino, "anterior").unwrap();
-        fs::write(&temporal, "ajeno").unwrap();
-        assert_eq!(c.guardar(&destino).unwrap_err().kind(), io::ErrorKind::AlreadyExists);
-        assert_eq!(fs::read_to_string(&destino).unwrap(), "anterior");
-        assert_eq!(fs::read_to_string(&temporal).unwrap(), "ajeno");
-        fs::remove_file(&temporal).unwrap();
+        fs::write(&temporal, "de otra vez").unwrap();
         c.guardar(&destino).unwrap();
+        assert!(!temporal.exists());
         assert_eq!(fs::read_to_string(&destino).unwrap(), c.escribir());
         fs::remove_file(&destino).unwrap();
         fs::create_dir(&destino).unwrap();
@@ -204,6 +226,16 @@ mod pruebas {
             Lugar::leer("27 10 20 # monitor 1"),
             Some(Lugar { diagonal: 27.0, x: 10.0, y: 20.0 })
         );
+    }
+
+    #[test]
+    fn idioma_elegido() {
+        for idioma in [None, Some(Idioma::Espanol), Some(Idioma::Ingles)] {
+            let c = Config { idioma, ..Config::default() };
+            assert_eq!(Config::leer(&c.escribir()), c);
+        }
+        // El archivo de la 0.1.0 no lo tenía.
+        assert_eq!(Config::leer("pausado = no\nsaltar = si\n").idioma, None);
     }
 
     #[test]

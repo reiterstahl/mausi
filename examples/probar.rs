@@ -2,7 +2,8 @@
 //! funcionando, dos monitores de costado y un acomodo ya guardado.
 //!
 //! `probar` mide 50 cruces. `probar jaula` encierra el cursor en un monitor, como hacen los juegos, y
-//! comprueba que Mouser lo respete. `probar boton` cruza con el botón apretado, como al arrastrar.
+//! comprueba que Mouser lo respete. `probar menu` abre el menú del icono y `probar desbloqueo` avisa que se
+//! desbloqueó la sesión. `probar boton` cruza con el botón apretado, como al arrastrar.
 
 #[cfg(not(windows))]
 fn main() {}
@@ -11,12 +12,12 @@ fn main() {}
 fn main() {
     use nucleo::geometria::{Pantalla, Px};
     use std::time::Duration;
-    use windows::Win32::Foundation::{LPARAM, POINT, RECT};
+    use windows::Win32::Foundation::{LPARAM, POINT, RECT, WPARAM};
     use windows::Win32::Graphics::Gdi::*;
     use windows::Win32::UI::HiDpi::*;
     use windows::Win32::UI::Input::KeyboardAndMouse::*;
     use windows::Win32::UI::WindowsAndMessaging::*;
-    use windows::core::BOOL;
+    use windows::core::{BOOL, w};
 
     unsafe extern "system" fn anotar(_: HMONITOR, _: HDC, r: *mut RECT, l: LPARAM) -> BOOL {
         unsafe { (*(l.0 as *mut Vec<RECT>)).push(*r) };
@@ -37,6 +38,20 @@ fn main() {
         SendInput(&[i], size_of::<INPUT>() as i32);
         std::thread::sleep(Duration::from_millis(4));
     };
+
+    let modo = std::env::args().nth(1).unwrap_or_default();
+    let aviso = match modo.as_str() {
+        "menu" => Some((WM_APP + 1, 0, WM_RBUTTONUP as isize)),
+        "desbloqueo" => Some((WM_WTSSESSION_CHANGE, WTS_SESSION_UNLOCK as usize, 1)),
+        _ => None,
+    };
+    if let Some((mensaje, w, l)) = aviso {
+        unsafe {
+            let h = FindWindowW(w!("MouserVentana"), None).expect("Mouser no está abierto");
+            PostMessageW(Some(h), mensaje, WPARAM(w), LPARAM(l)).unwrap();
+        }
+        return;
+    }
 
     let mut rs: Vec<RECT> = Vec::new();
     unsafe {
@@ -66,7 +81,6 @@ fn main() {
         .collect();
     let [izq, der] = &ps[..] else { panic!("hacen falta dos monitores acomodados") };
 
-    let modo = std::env::args().nth(1).unwrap_or_default();
     if modo == "jaula" {
         let r = RECT { left: 0, top: 0, right: der.px.derecha(), bottom: der.px.abajo() };
         poner(30, 900);

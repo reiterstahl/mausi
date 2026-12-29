@@ -1,11 +1,13 @@
 //! Archivos, registro y bibliotecas de Windows.
 
 use nucleo::config::Config;
+use nucleo::idioma::Idioma;
 use std::ffi::c_void;
 use std::io;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 use windows::Win32::Foundation::HWND;
+use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::Graphics::Direct2D::*;
 use windows::Win32::Graphics::DirectWrite::*;
 use windows::Win32::System::LibraryLoader::*;
@@ -68,6 +70,10 @@ pub fn barra_oscura(hwnd: HWND) {
             _ = f(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, (&raw const si).cast(), 4);
         }
     }
+}
+
+pub fn idioma_de_windows() -> Idioma {
+    Idioma::de_windows(unsafe { GetUserDefaultUILanguage() })
 }
 
 fn archivo() -> io::Result<PathBuf> {

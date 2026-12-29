@@ -3,10 +3,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 escenas=("$@")
-if (( ${#escenas[@]} == 0 )); then escenas=(cruces ventana sistema aspecto); fi
+if (( ${#escenas[@]} == 0 )); then escenas=(cruces ventana sistema aspecto idiomas sesion); fi
 for e in "${escenas[@]}"; do
   case "$e" in
-    cruces|ventana|sistema|aspecto) ;;
+    cruces|ventana|sistema|aspecto|idiomas|sesion) ;;
     *) echo "Escena desconocida: $e" >&2; exit 2 ;;
   esac
 done

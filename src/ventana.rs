@@ -2,10 +2,11 @@
 
 use crate::gancho::Gancho;
 use crate::pintura::{FONDO, Pintor};
-use crate::vistas::{self, ALTO, ANCHO, Escala, Estado, Zona, numero};
+use crate::vistas::{self, ALTO, ANCHO, Escala, Estado, Zona};
 use crate::{monitores, sistema};
 use nucleo::config::Config;
 use nucleo::geometria::{self, DIAGONAL_MAXIMA, DIAGONAL_MINIMA, Pantalla};
+use nucleo::idioma::{Idioma, Textos};
 use nucleo::marca::{self, Pose};
 use std::cell::RefCell;
 use std::time::Instant;
@@ -34,6 +35,10 @@ const M_ABRIR: usize = 1;
 const M_PAUSA: usize = 2;
 const M_ARRANQUE: usize = 3;
 const M_SALIR: usize = 4;
+const M_IDIOMA: usize = 10;
+
+/// En el orden del menú. El primero es el de Windows.
+const IDIOMAS: [Option<Idioma>; 3] = [None, Some(Idioma::Espanol), Some(Idioma::Ingles)];
 
 struct Guia {
     ventanas: Vec<(HWND, Option<Pintor>)>,
@@ -87,6 +92,10 @@ fn con<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 }
 
 impl App {
+    fn textos(&self) -> &'static Textos {
+        self.config.idioma.unwrap_or_else(sistema::idioma_de_windows).textos()
+    }
+
     fn estado(&self) -> Estado<'_> {
         Estado {
             pantallas: &self.pantallas,
@@ -101,6 +110,7 @@ impl App {
             arranque: self.arranque,
             escrito: self.escrito.as_ref().map(|(t, _)| t.as_str()),
             aviso: self.aviso.as_deref(),
+            textos: self.textos(),
             logo: match self.entrada {
                 Entrada::Quieta => Pose::QUIETO,
                 Entrada::Pendiente => marca::pose(0.0),
@@ -139,7 +149,7 @@ impl App {
         self.aplicar();
         match sistema::guardar_config(&self.config) {
             Ok(()) => self.avisar(bien),
-            Err(e) => self.avisar(format!("Quedó funcionando, pero no se pudo guardar: {e}")),
+            Err(e) => self.avisar(format!("{} {e}", self.textos().sin_guardar)),
         }
     }
 
@@ -155,11 +165,7 @@ impl App {
 
     fn pausar(&mut self, si: bool) {
         self.config.pausado = si;
-        self.guardar(if si {
-            "En pausa: el cursor cruza como lo hace Windows."
-        } else {
-            "Activo."
-        });
+        self.guardar(if si { self.textos().quedo_en_pausa } else { self.textos().quedo_activo });
         self.icono(NIM_MODIFY);
     }
 
@@ -168,9 +174,11 @@ impl App {
         let r = sistema::iniciar_con_windows(si);
         self.arranque = sistema::inicia_con_windows();
         match r {
-            Ok(()) if si => self.avisar("Mouser va a arrancar con Windows."),
-            Ok(()) => self.avisar("Mouser ya no arranca con Windows."),
-            Err(e) => self.avisar(format!("Windows no dejó cambiarlo: {}", e.message())),
+            Ok(()) if si => self.avisar(self.textos().arrancara),
+            Ok(()) => self.avisar(self.textos().no_arrancara),
+            Err(e) => {
+                self.avisar(format!("{} {}", self.textos().sin_cambiar_arranque, e.message()))
+            }
         }
     }
 
@@ -182,14 +190,14 @@ impl App {
         self.pantallas[i].x += dx;
         self.pantallas[i].y += dy;
         geometria::asentar(&mut self.pantallas, i);
-        self.guardar("Guardado.");
+        self.guardar(self.textos().guardado);
     }
 
     fn diagonal(&mut self, pulgadas: f64) {
         let Some(p) = self.pantallas.get(self.elegida) else { return };
         if pulgadas != p.diagonal {
             geometria::cambiar_diagonal(&mut self.pantallas, self.elegida, pulgadas);
-            self.guardar("Guardado.");
+            self.guardar(self.textos().guardado);
         }
     }
 
@@ -198,7 +206,7 @@ impl App {
         let Some((t, _)) = self.escrito.take() else { return };
         match t.replace(',', ".").parse::<f64>() {
             Ok(n) if (DIAGONAL_MINIMA..=DIAGONAL_MAXIMA).contains(&n) => self.diagonal(n),
-            _ => self.avisar("La diagonal va en pulgadas, entre 5 y 120. Quedó la anterior."),
+            _ => self.avisar(self.textos().diagonal_imposible),
         }
         self.repintar();
     }
@@ -208,7 +216,8 @@ impl App {
         if !matches!(c, '\u{8}' | '0'..='9' | ',' | '.') {
             return;
         }
-        let Some(actual) = self.pantallas.get(self.elegida).map(|p| numero(p.diagonal)) else {
+        let t = self.textos();
+        let Some(actual) = self.pantallas.get(self.elegida).map(|p| t.numero(p.diagonal)) else {
             return;
         };
         let (texto, reemplaza) = self.escrito.get_or_insert((actual, true));
@@ -219,10 +228,7 @@ impl App {
                 if *reemplaza {
                     texto.clear();
                 }
-                let coma = !c.is_ascii_digit();
-                if texto.len() < 6 && !(coma && texto.contains(',')) {
-                    texto.push(if coma { ',' } else { c });
-                }
+                t.agregar(texto, c);
             }
         }
         *reemplaza = false;
@@ -240,7 +246,7 @@ impl App {
             hIcon: cargar_icono(if pausa { 2 } else { 1 }, SM_CXSMICON),
             ..Default::default()
         };
-        let t = if pausa { "Mouser, en pausa" } else { "Mouser, activo" };
+        let t = if pausa { self.textos().icono_pausa } else { self.textos().icono_activo };
         for (a, b) in d.szTip.iter_mut().zip(t.encode_utf16()) {
             *a = b;
         }
@@ -278,7 +284,11 @@ pub fn ejecutar(segundo_plano: bool, simulados: bool) {
             return;
         }
         if let Err(e) = arrancar(segundo_plano, simulados) {
-            let t = HSTRING::from(format!("Mouser no pudo arrancar: {}", e.message()));
+            let t = HSTRING::from(format!(
+                "{} {}",
+                sistema::idioma_de_windows().textos().sin_arrancar,
+                e.message()
+            ));
             MessageBoxW(None, &t, w!("Mouser"), MB_ICONERROR);
             return;
         }
@@ -629,19 +639,30 @@ unsafe extern "system" fn atender(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
 
 unsafe fn menu(hwnd: HWND) {
     unsafe {
-        let Some((pausado, arranque)) = con(|a| {
+        let Some((pausado, arranque, idioma, t)) = con(|a| {
             a.arranque = sistema::inicia_con_windows();
-            (a.config.pausado, a.arranque)
+            (a.config.pausado, a.arranque, a.config.idioma, a.textos())
         }) else {
             return;
         };
         let Ok(menu) = CreatePopupMenu() else { return };
         let marca = |si: bool| if si { MF_CHECKED } else { MF_UNCHECKED };
-        _ = AppendMenuW(menu, MF_STRING, M_ABRIR, w!("Acomodar las pantallas…"));
-        _ = AppendMenuW(menu, MF_STRING | marca(pausado), M_PAUSA, w!("En pausa"));
-        _ = AppendMenuW(menu, MF_STRING | marca(arranque), M_ARRANQUE, w!("Iniciar con Windows"));
+        let renglon = |m: HMENU, id: usize, texto: &str, si: bool| {
+            _ = AppendMenuW(m, MF_STRING | marca(si), id, &HSTRING::from(texto));
+        };
+        renglon(menu, M_ABRIR, t.acomodar, false);
+        renglon(menu, M_PAUSA, t.en_pausa, pausado);
+        renglon(menu, M_ARRANQUE, t.arranque, arranque);
+        if let Ok(idiomas) = CreatePopupMenu() {
+            // Cada idioma con su propio nombre: así lo encuentra quien no entiende el actual.
+            let nombres = [t.idioma_automatico, "Español", "English"];
+            for (i, nombre) in nombres.into_iter().enumerate() {
+                renglon(idiomas, M_IDIOMA + i, nombre, IDIOMAS[i] == idioma);
+            }
+            _ = AppendMenuW(menu, MF_POPUP, idiomas.0 as usize, &HSTRING::from(t.idioma));
+        }
         _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-        _ = AppendMenuW(menu, MF_STRING, M_SALIR, w!("Salir"));
+        renglon(menu, M_SALIR, t.salir, false);
         _ = SetMenuDefaultItem(menu, M_ABRIR as u32, 0);
         let mut p = POINT::default();
         _ = GetCursorPos(&mut p);
@@ -655,6 +676,14 @@ unsafe fn menu(hwnd: HWND) {
             M_ABRIR => mostrar(hwnd),
             M_PAUSA => _ = con(|a| a.pausar(!pausado)),
             M_ARRANQUE => _ = con(App::cambiar_arranque),
+            i @ M_IDIOMA.. if i - M_IDIOMA < IDIOMAS.len() => {
+                con(|a| {
+                    a.config.idioma = IDIOMAS[i - M_IDIOMA];
+                    a.escrito = None;
+                    a.guardar(a.textos().guardado);
+                    a.icono(NIM_MODIFY);
+                });
+            }
             M_SALIR => {
                 cerrar_guia(false);
                 _ = DestroyWindow(hwnd);
@@ -700,13 +729,14 @@ fn al_apretar(a: &mut App, x: f32, y: f32) -> Option<Zona> {
         Zona::Menos => a.diagonal(((diagonal - 0.1) * 10.0).round() / 10.0),
         Zona::Mas => a.diagonal(((diagonal + 0.1) * 10.0).round() / 10.0),
         Zona::Diagonal => {
-            a.escrito.get_or_insert((numero(diagonal), true));
+            let actual = a.textos().numero(diagonal);
+            a.escrito.get_or_insert((actual, true));
         }
         Zona::Correr(dx, dy) => a.correr(dx as f64, dy as f64),
         Zona::Arranque => a.cambiar_arranque(),
         Zona::Saltar => {
             a.config.saltar = !a.config.saltar;
-            a.guardar("Guardado.");
+            a.guardar(a.textos().guardado);
         }
         Zona::Pantalla(i) => {
             a.elegida = i;
@@ -716,7 +746,7 @@ fn al_apretar(a: &mut App, x: f32, y: f32) -> Option<Zona> {
             a.arrastre = Some(Arrastre { dx: p.x - mx, dy: p.y - my, escala, movido: false });
         }
         Zona::Guia if a.pantallas.len() < 2 => {
-            a.avisar("Hace falta un segundo monitor conectado.");
+            a.avisar(a.textos().falta_monitor);
             return None;
         }
         Zona::Guia => {}
@@ -730,7 +760,7 @@ fn soltar(a: &mut App) -> bool {
     let Some(ar) = a.arrastre.take() else { return false };
     if ar.movido {
         geometria::asentar(&mut a.pantallas, a.elegida);
-        a.guardar("Guardado.");
+        a.guardar(a.textos().guardado);
     }
     a.repintar();
     true
@@ -738,7 +768,8 @@ fn soltar(a: &mut App) -> bool {
 
 unsafe fn abrir_guia() {
     unsafe {
-        let Some(ps) = con(|a| a.pantallas.clone()) else { return };
+        let Some((ps, t)) = con(|a| (a.pantallas.clone(), a.textos())) else { return };
+        let titulo = HSTRING::from(t.guia_titulo);
         let modulo = GetModuleHandleW(None).ok().map(Into::into);
         let mut ventanas = Vec::new();
         for p in &ps {
@@ -746,7 +777,7 @@ unsafe fn abrir_guia() {
             let h = CreateWindowExW(
                 WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
                 CLASE_GUIA,
-                w!("Mouser, línea guía"),
+                &titulo,
                 WS_POPUP,
                 r.x,
                 r.y,
@@ -761,7 +792,7 @@ unsafe fn abrir_guia() {
                 for (h, _) in ventanas {
                     _ = DestroyWindow(h);
                 }
-                con(|a| a.avisar("Windows no dejó mostrar la línea guía."));
+                con(|a| a.avisar(a.textos().sin_guia));
                 return;
             };
             ventanas.push((h, None));
@@ -792,7 +823,7 @@ unsafe fn cerrar_guia(guardar: bool) {
             if guardar {
                 let i = a.elegida;
                 geometria::asentar(&mut a.pantallas, i);
-                a.guardar("Guardado.");
+                a.guardar(a.textos().guardado);
             } else {
                 a.pantallas = g.copia;
                 a.aplicar();
@@ -822,6 +853,7 @@ unsafe extern "system" fn atender_guia(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM)
                 BeginPaint(hwnd, &mut ps);
                 con(|a| {
                     let i = cual(a)?;
+                    let textos = a.textos();
                     let g = a.guia.as_mut()?;
                     let punto = g.punto;
                     let pintor = &mut g.ventanas[i].1;
@@ -829,7 +861,7 @@ unsafe extern "system" fn atender_guia(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM)
                         *pintor = Pintor::nuevo(hwnd, 96.0).ok();
                     }
                     let (todas, elegida) = (&a.pantallas, a.elegida);
-                    let dibujar = |p: &Pintor| vistas::guia(p, todas, i, elegida, punto);
+                    let dibujar = |p: &Pintor| vistas::guia(p, todas, i, elegida, punto, textos);
                     if pintor.as_ref()?.cuadro(FONDO, dibujar).is_err() {
                         *pintor = None;
                         a.repintar();

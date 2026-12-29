@@ -93,3 +93,38 @@ aspecto() {
   W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1)
   sleep 1; foto doble; bien "al 200 % la ventana mide el doble" '[[ $(identify -format %w /salida/doble.png) == 1760 ]]'
 }
+
+idiomas() {
+  # Este Wine está en inglés, así que arranca en inglés.
+  foto en; clic 690 46; clic 800 46; sleep .2; foto en-pausa; clic 690 46
+  clic 140 584; espera "visible '^Mouser, guide line'"; bien "la guía, en inglés" "visible '^Mouser, guide line'"
+  # Dibujada en los dos monitores, no solo abierta.
+  tinta() { [[ $(import -window root -crop "1x1+$1" -depth 8 txt:- | grep -c 16181D) == 1 ]]; }
+  local t0=$EPOCHREALTIME; bien "se dibuja en las dos pantallas" "espera 'tinta 40+3700 && tinta 5900+3300'"
+  echo "tardó $(python3 -c "print(round($EPOCHREALTIME - $t0, 1))") s"
+  import -window root -resize 50% /salida/guia-en.png; xdotool key Escape; sleep .3
+  timeout 15 wine probar.exe menu; sleep .7; import -window root /tmp/menu.png
+  # Cuarto renglón, «Language»; adentro, el segundo.
+  xdotool key Down Down Down Down Right; sleep .4; import -window root /salida/menu.png
+  xdotool key Down Return; sleep .5; foto es
+  bien "se elige español" 'grep -q "^idioma = es" "$APP"'
+  clic 536 510; xdotool type 26.7; sleep .2; foto coma; xdotool key Return; sleep .3
+  bien "el punto vale como coma" 'grep -q "= 26.7 " "$APP"'
+  clic 140 584; bien "la guía, en español" "espera \"visible '^Mouser, l'\""; sleep .5; xdotool key Escape; sleep .3
+  wineserver -k; sleep 1; abrir; foto es-otra-vez
+  bien "se acuerda" 'grep -q "^idioma = es" "$APP" && probar'
+}
+
+sesion() {
+  for _ in $(seq 15); do
+    for x in 800 690; do xdotool mousemove --window "$W" $x 46 click 1; sleep .02; done
+  done; sleep .5
+  bien "tras 15 pausas rápidas queda activo" 'grep -q "pausado = no" "$APP" && probar'
+  local antes; antes=$(cat "$APP")
+  clic 140 584; bien "la guía se abre" "espera \"visible '^Mouser, '\""; sleep 1
+  for _ in 1 2 3; do xdotool key Up; sleep .1; done
+  timeout 15 wine probar.exe desbloqueo
+  bien "al desbloquear se cierra" "espera \"! visible '^Mouser, '\""; sleep .5
+  bien "sin guardar lo que estaba a medias" '[[ $antes == "$(cat "$APP")" ]] && probar'
+  bien "no quedan temporales" '[[ $(ls "$(dirname "$APP")" | wc -l) == 1 ]]'
+}
