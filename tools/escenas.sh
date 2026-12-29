@@ -1,0 +1,95 @@
+# Lo que se prueba, dentro del contenedor. Cada escena usa Mouser como una persona.
+export DISPLAY=:9
+APP="$HOME/.wine/drive_c/users/root/AppData/Roaming/Mouser/mouser.ini"
+probar() { timeout 30 wine probar.exe "$@" >/tmp/p.txt 2>&1; local r=$?; tail -1 /tmp/p.txt; return $r; }
+espera() { # espera a que se cumpla algo, hasta 5 s
+  for _ in $(seq 50); do eval "$1" 2>/dev/null && return 0; sleep .1; done; return 1; }
+bien() { if eval "$2"; then echo "✔ $1"; else echo "FALLA $1"; [[ -f $APP ]] && cat "$APP"; cat /tmp/p.txt 2>/dev/null | tail -5; fi; }
+visible() { [[ -n $(xdotool search --onlyvisible --name "$1" 2>/dev/null) ]]; }
+foto() { import -window "${2:-$W}" "/salida/$1.png"; }
+# Dos veces: Mouser corrige el salto si el cursor venía del otro monitor.
+ir() { xdotool mousemove --window "$W" "$1" "$2"; sleep .1; xdotool mousemove --window "$W" $(($1 + 1)) "$2"; sleep .1; }
+clic() { ir "$1" "$2"; xdotool click 1; sleep .3; }
+abrir() {
+  wine mouser.exe --prueba >/dev/null 2>&1 &
+  for _ in $(seq 100); do visible '^Mouser$' && break; sleep .2; done
+  W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1); sleep 1
+}
+monitores() {
+  xrandr --fb 6000x3840 --output DUMMY0 --mode H --pos 2160x1230 --primary --output DUMMY1 --mode V --pos 0x0
+  xrandr >/dev/null # sin esta consulta, Wine no se entera del segundo
+}
+preparar() {
+  Xorg :9 -config /etc/mouser-xorg.conf -noreset -logfile /tmp/x.log >/dev/null 2>&1 &
+  for _ in $(seq 50); do xrandr >/dev/null 2>&1 && break; sleep .1; done
+  xrandr --newmode H 533.25 3840 3888 3920 4000 2160 2163 2168 2222
+  xrandr --newmode V 533.25 2160 2208 2240 2320 3840 3843 3848 3900
+  xrandr --addmode DUMMY0 H; xrandr --addmode DUMMY1 V; monitores
+  openbox >/dev/null 2>&1 &
+  # Recién ahora: Wine se acuerda de los monitores que vio al crearse.
+  timeout 60 wineboot -i >/dev/null 2>&1
+  cp /exe/mouser.exe /exe/probar.exe /tmp/; cd /tmp || exit; abrir
+  # 27" el vertical, 31,5" el horizontal y 5 cm más arriba de como los tiene Windows.
+  clic 300 200; clic 536 510; xdotool type 27; xdotool key Return; sleep .3
+  clic 560 250; clic 536 510; xdotool type 31,5; xdotool key Return; sleep .3
+  for _ in 1 2 3 4 5; do xdotool key shift+Up; sleep .1; done; sleep .3
+}
+
+cruces() {
+  bien "activo: misma altura" probar
+  clic 800 46; foto pausa
+  bien "en pausa, la prueba nota la diferencia" 'grep -q "pausado = si" "$APP" && ! probar'
+  clic 690 46; clic 505 584
+  bien "con salto" 'grep -q "saltar = si" "$APP" && probar'
+}
+
+ventana() {
+  bien "diagonales escritas" 'grep -q "= 27 " "$APP" && grep -q "= 31.5 " "$APP"'
+  foto ventana
+  local antes; antes=$(cat "$APP")
+  clic 536 510; xdotool type 900; xdotool key Return; sleep .3; foto rechazo
+  bien "una diagonal imposible no se guarda" '[[ $antes == "$(cat "$APP")" ]]'
+  ir 560 250; xdotool mousedown 1
+  for d in 5 20 40 60; do xdotool mousemove --window "$W" $((560 - d / 4)) $((250 - d)); sleep .1; done
+  foto arrastre; xdotool mouseup 1; sleep .4
+  bien "arrastrar lo mueve" '[[ $antes != "$(cat "$APP")" ]]'
+  antes=$(cat "$APP")
+  clic 140 584; bien "la guía se abre" "espera \"visible '^Mouser, '\""; sleep 1
+  xdotool mousemove 2100 2000; sleep .2; xdotool mousemove 2101 2000; sleep .3
+  for _ in 1 2 3; do xdotool key Up; sleep .1; done; sleep .5
+  import -window root -resize 25% /salida/guia.png
+  xdotool key Escape; bien "Esc la cierra" "espera \"! visible '^Mouser, '\""
+  bien "Esc no cambia nada" '[[ $antes == "$(cat "$APP")" ]]'
+  clic 140 584; espera "visible '^Mouser, '"; sleep 1
+  for _ in 1 2 3; do xdotool key Up; sleep .1; done; xdotool key Return; espera "! visible '^Mouser, '"; sleep .3
+  bien "Enter guarda" '[[ $antes != "$(cat "$APP")" ]]'
+}
+
+sistema() {
+  local clave='HKCU\Software\Microsoft\Windows\CurrentVersion\Run'
+  clic 300 584; foto arranque
+  bien "se anota para iniciar con Windows" 'wine reg query "$clave" /v Mouser 2>/dev/null | grep -q -- --segundo-plano'
+  clic 300 584; bien "se borra" '! wine reg query "$clave" /v Mouser >/dev/null 2>&1'
+  bien "respeta el cursor encerrado por un juego" 'probar jaula'
+  local antes; antes=$(cat "$APP")
+  xrandr --output DUMMY1 --off; sleep 2.5; foto uno
+  monitores; sleep 2.5
+  bien "vuelve el monitor y vuelve su acomodo" '[[ $antes == "$(cat "$APP")" ]] && probar boton'
+  W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1)
+  clic 440 20; xdotool key Escape
+  bien "Esc esconde la ventana" "espera \"! visible '^Mouser\\$'\""
+  bien "escondido sigue trabajando" probar
+  timeout 15 wine mouser.exe >/dev/null 2>&1
+  bien "abrirlo otra vez muestra la misma" "espera \"visible '^Mouser\\$'\" && [[ \$(xdotool search --name '^Mouser\$' | wc -l) == 1 ]]"
+}
+
+# La ventana al 200 %, para mirarla.
+aspecto() {
+  xdotool key Escape; sleep .5
+  wine reg add 'HKCU\Control Panel\Desktop' /v LogPixels /t REG_DWORD /d 192 /f >/dev/null 2>&1
+  wineserver -k; sleep 1
+  wine mouser.exe --prueba >/dev/null 2>&1 &
+  for _ in $(seq 100); do visible '^Mouser$' && break; sleep .02; done
+  W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1)
+  sleep 1; foto doble; bien "al 200 % la ventana mide el doble" '[[ $(identify -format %w /salida/doble.png) == 1760 ]]'
+}
