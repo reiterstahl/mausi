@@ -4,6 +4,7 @@ use nucleo::config::Config;
 use std::ffi::c_void;
 use std::io;
 use std::path::PathBuf;
+use std::sync::LazyLock;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Direct2D::*;
 use windows::Win32::Graphics::DirectWrite::*;
@@ -29,8 +30,12 @@ pub fn fabrica_d2d() -> Result<ID2D1Factory> {
         *const c_void,
         *mut Option<ID2D1Factory>,
     ) -> HRESULT;
+    // La DLL debe seguir cargada mientras existan objetos de dibujo. Basta una referencia
+    // por proceso, incluso al abrir una guía con varios monitores.
+    static CREAR: LazyLock<Result<Funcion>> =
+        LazyLock::new(|| funcion(w!("d2d1.dll"), s!("D2D1CreateFactory")));
     unsafe {
-        let f: F = std::mem::transmute(funcion(w!("d2d1.dll"), s!("D2D1CreateFactory"))?);
+        let f: F = std::mem::transmute(CREAR.clone()?);
         let mut r = None;
         f(D2D1_FACTORY_TYPE_SINGLE_THREADED, &ID2D1Factory::IID, std::ptr::null(), &mut r).ok()?;
         r.ok_or_else(Error::empty)
@@ -43,8 +48,10 @@ pub fn fabrica_de_texto() -> Result<IDWriteFactory> {
         *const GUID,
         *mut Option<IDWriteFactory>,
     ) -> HRESULT;
+    static CREAR: LazyLock<Result<Funcion>> =
+        LazyLock::new(|| funcion(w!("dwrite.dll"), s!("DWriteCreateFactory")));
     unsafe {
-        let f: F = std::mem::transmute(funcion(w!("dwrite.dll"), s!("DWriteCreateFactory"))?);
+        let f: F = std::mem::transmute(CREAR.clone()?);
         let mut r = None;
         f(DWRITE_FACTORY_TYPE_SHARED, &IDWriteFactory::IID, &mut r).ok()?;
         r.ok_or_else(Error::empty)

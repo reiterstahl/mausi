@@ -110,8 +110,12 @@ impl App {
     }
 
     fn repintar(&self) {
+        unsafe { _ = InvalidateRect(Some(self.hwnd), None, false) };
+        self.repintar_guia();
+    }
+
+    fn repintar_guia(&self) {
         unsafe {
-            _ = InvalidateRect(Some(self.hwnd), None, false);
             for (h, _) in self.guia.iter().flat_map(|g| &g.ventanas) {
                 _ = InvalidateRect(Some(*h), None, false);
             }
@@ -265,7 +269,10 @@ pub fn ejecutar(segundo_plano: bool, simulados: bool) {
             if let Ok(h) = FindWindowW(CLASE, None)
                 && !segundo_plano
             {
-                _ = AllowSetForegroundWindow(ASFW_ANY);
+                let mut proceso = 0;
+                if GetWindowThreadProcessId(h, Some(&mut proceso)) != 0 {
+                    _ = AllowSetForegroundWindow(proceso);
+                }
                 _ = PostMessageW(Some(h), MOSTRAR, WPARAM(0), LPARAM(0));
             }
             return;
@@ -567,14 +574,19 @@ unsafe extern "system" fn atender(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM) -> L
                 }
                 return hecho;
             }
-            WM_TIMER => {
+            WM_TIMER if w.0 == REVISAR => {
+                _ = KillTimer(Some(hwnd), REVISAR);
+                // También puede haber una guía abierta al desbloquear o al volver de suspensión.
+                // Sus ventanas pertenecen al acomodo anterior.
+                cerrar_guia(false);
+                con(App::revisar);
+                return hecho;
+            }
+            WM_TIMER if w.0 == SIN_AVISO => {
                 _ = KillTimer(Some(hwnd), w.0);
-                con(|a| match w.0 {
-                    REVISAR => a.revisar(),
-                    _ => {
-                        a.aviso = None;
-                        a.repintar();
-                    }
+                con(|a| {
+                    a.aviso = None;
+                    a.repintar();
                 });
                 return hecho;
             }
@@ -833,8 +845,11 @@ unsafe extern "system" fn atender_guia(hwnd: HWND, m: u32, w: WPARAM, l: LPARAM)
                 con(|a| {
                     let p = &a.pantallas[cual(a)?];
                     let nuevo = p.a_mm((p.px.x + x, p.px.y + y));
-                    a.guia.as_mut()?.punto = nuevo;
-                    a.repintar();
+                    let g = a.guia.as_mut()?;
+                    if g.punto != nuevo {
+                        g.punto = nuevo;
+                        a.repintar_guia();
+                    }
                     Some(())
                 });
             }
