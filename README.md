@@ -18,7 +18,7 @@ A tiny Windows app with one obsession: your cursor moves from one monitor to the
 
 Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and **[Pidi](https://github.com/reiterstahl/pidi)**, the PDF reader.
 
-**[⬇ Download Mouser 0.2.1 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.1/mouser.exe)**
+**[⬇ Download Mouser 0.3.0 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.3.0/mouser.exe)**
 
 [All versions](https://github.com/reiterstahl/mouser/releases)
 
@@ -63,12 +63,12 @@ Mouser arranges them in millimeters, the way they sit on your desk.
 - **Real sizes:** it reads the size each monitor reports, and you can correct it by a tenth of an inch.
 - **Guide line:** line them up by eye, with no ruler or tape measure. The marks every 5 cm also show whether the diagonals are right.
 - **Crosses where Windows won't:** if there is a screen next to it on your desk, you can get there, even if they don't touch at that point in the Windows arrangement.
-- **Edges with no screen beside them:** the cursor stays, which is handy for grabbing a scroll bar. If you prefer, it can jump to the nearest screen.
+- **Edges with no screen beside them:** the cursor stays, even if there is another one farther away. That is handy for grabbing a scroll bar. If you prefer, it can jump to the nearest screen.
 - **Several desks:** it remembers one arrangement for each set of monitors, and another if you rotate one. Plug them in and the right one comes back.
 - **Leaves games alone:** if a game confines or hides the cursor, Mouser stays out of it.
 - **Touch, pen and remote desktop** work as always.
 - **In English or Spanish**, following Windows. Right-click the icon next to the clock to choose the other one.
-- **Pause** it from the icon next to the clock, to compare or whenever you need to.
+- **Pause** it from the icon next to the clock, or with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>, without touching the mouse.
 
 ## What it uses
 
@@ -80,11 +80,11 @@ Measured on a Windows 11 PC with a GeForce RTX 4070 Ti SUPER and two 4K monitors
 | In the background, mouse moving nonstop | 3.5 MB | 0.1% |
 | With the window open | 66 MB | |
 
-Nearly all of what the window takes is the graphics card's driver. When you close it, Mouser carries on in a new process that doesn't load the driver, and goes back to 3.5 MB.
+Nearly all of what the window takes is the graphics card's driver. When you close it, Mouser carries on in a new process that doesn't load the driver, and goes back to 3.5 MB. The old one doesn't leave until the new one confirms it is working.
 
 ## Status
 
-**Version 0.2.1**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
+**Version 0.3.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
 
 For now:
 
@@ -103,7 +103,8 @@ To remove it, uncheck "Start with Windows", exit from the icon, and delete `mous
 | Change the diagonal | Type the number, then <kbd>Enter</kbd> | <kbd>−</kbd> and <kbd>+</kbd> buttons |
 | Hide the window | <kbd>Esc</kbd> | Close it |
 | Open it again | | Click the icon next to the clock |
-| Pause, start with Windows, change the language or exit | | Right-click the icon |
+| Pause and resume, from any program | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | Right-click the icon |
+| Start with Windows, change the language or exit | | Right-click the icon |
 
 **In the guide line:**
 
@@ -122,12 +123,12 @@ To remove it, uncheck "Start with Windows", exit from the icon, and delete `mous
 3. **If it is about to cross, it works out where to.** It finds which screen is on that side at that height and puts the cursor at the matching point, keeping its momentum.
 4. **The mouse never waits.** This runs on its own thread, apart from the window, and never reads from disk.
 5. **When paused, or with a single monitor, it stops looking.** The hook is removed altogether.
-6. **It hooks in again** when you unlock the session, wake the computer or change monitors.
+6. **It hooks in again** when you unlock the session, wake the computer or change monitors. Every 10 seconds it also checks that Windows hasn't unhooked it. If it can't work, it says so and keeps trying.
 
 ## Security and privacy
 
 - It sees mouse movements because it needs them to correct them. It doesn't store them or send them anywhere.
-- **It doesn't watch the keyboard**, except for the keys you press in its own window.
+- **It doesn't watch the keyboard**, except for the keys you press in its own window. For the pause shortcut, Windows is the one that tells it.
 - It makes no connections, not even to look for new versions.
 - It doesn't ask for administrator rights.
 - The libraries it draws with are loaded only from the Windows folder, not from wherever you keep Mouser.
@@ -145,6 +146,8 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | Test | What it checks | Result |
 |---|---|---|
 | Calculations | Crossing in all four directions, corners, sudden movements, three monitors, wrongly reported sizes, a damaged settings file | Pass |
+| Random desks | 3,000 of them, with two to five screens of different sizes: it always crosses straight, never jumps a gap, and no screen is out of reach | Pass |
+| Deliberate failures | Windows refuses the hook or removes it without notice, settings can't be saved, the replacement process doesn't start | Recovers, under Wine |
 | With the button held | The same 50 crossings, as when dragging a window | Pass under Wine |
 | Confined cursor | A program confines it to one monitor, as games do, and Mouser respects it | Pass under Wine. Real games still to be tested |
 | Languages | It changes from the menu, is remembered, and the diagonal takes a point or a comma | Pass under Wine |
@@ -188,7 +191,7 @@ You only need Linux and Docker:
 ```bash
 tools/compilar.sh          # tests, lints and builds; leaves mouser.exe and its licenses in dist/
 tools/probar.sh            # uses it under Wine with two virtual monitors; saves screenshots in .cache/humo
-tools/probar.sh cruces     # just one part: cruces, ventana, sistema, aspecto, idiomas, sesion or relevo
+tools/probar.sh cruces     # just one part: cruces, ventana, sistema, aspecto, idiomas, sesion, relevo, fallas, rechazo, sordo or disco
 ```
 
 ## License

@@ -18,7 +18,7 @@ Una app mínima para Windows con una sola obsesión: que el cursor pase de un mo
 
 De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imágenes, y **[Pidi](https://github.com/reiterstahl/pidi)**, el lector de PDF.
 
-**[⬇ Descargar Mouser 0.2.1 para Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.1/mouser.exe)**
+**[⬇ Descargar Mouser 0.3.0 para Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.3.0/mouser.exe)**
 
 [Todas las versiones](https://github.com/reiterstahl/mouser/releases)
 
@@ -63,12 +63,12 @@ Mouser los acomoda en milímetros, como están en tu mesa.
 - **Medidas reales:** lee el tamaño que informa cada monitor, y se puede corregir de a una décima de pulgada.
 - **Línea guía:** para emparejar a ojo, sin regla ni cinta métrica. Las rayas cada 5 cm muestran además si las diagonales están bien.
 - **Cruza donde Windows no deja:** si en tu mesa hay una pantalla al lado, se puede pasar, aunque en el acomodo de Windows ahí no se toquen.
-- **Bordes sin pantalla al lado:** el cursor se queda, que es cómodo para agarrar una barra de desplazamiento. Si preferís, puede saltar a la pantalla más cercana.
+- **Bordes sin pantalla al lado:** el cursor se queda, aunque más lejos haya otra. Es cómodo para agarrar una barra de desplazamiento. Si preferís, puede saltar a la pantalla más cercana.
 - **Varios escritorios:** recuerda un acomodo para cada conjunto de monitores, y otro si girás alguno. Al enchufarlos vuelve el que corresponde.
 - **No molesta a los juegos:** si encierran o esconden el cursor, Mouser no interviene.
 - **Dedo, lápiz y escritorio remoto** quedan como siempre.
 - **En español o en inglés**, según Windows. Se puede elegir otro con clic derecho en el icono junto al reloj.
-- **Pausa** desde el icono junto al reloj, para comparar o para lo que haga falta.
+- **Pausa** desde el icono junto al reloj, o con <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Mayús</kbd>+<kbd>M</kbd> sin tocar el mouse.
 
 ## Cuánto ocupa
 
@@ -80,11 +80,11 @@ Medido en una PC con Windows 11, una GeForce RTX 4070 Ti SUPER y dos monitores 4
 | En segundo plano, moviendo el mouse sin parar | 3,5 MB | 0,1 % |
 | Con la ventana abierta | 66 MB | |
 
-Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al cerrarla, Mouser sigue en un proceso nuevo que no lo carga, y vuelve a los 3,5 MB.
+Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al cerrarla, Mouser sigue en un proceso nuevo que no lo carga, y vuelve a los 3,5 MB. El anterior no se va hasta que el nuevo confirma que ya está trabajando.
 
 ## Estado
 
-**Versión 0.2.1**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
+**Versión 0.3.0**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
 
 Por ahora:
 
@@ -103,7 +103,8 @@ Para sacarlo, desmarcá «Iniciar con Windows», salí desde el icono y borrá `
 | Cambiar la diagonal | Escribir el número y <kbd>Enter</kbd> | Botones <kbd>−</kbd> y <kbd>+</kbd> |
 | Esconder la ventana | <kbd>Esc</kbd> | Cerrarla |
 | Volver a abrirla | | Clic en el icono junto al reloj |
-| Pausar, iniciar con Windows, cambiar el idioma o salir | | Clic derecho en el icono |
+| Pausar y reactivar, desde cualquier programa | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Mayús</kbd>+<kbd>M</kbd> | Clic derecho en el icono |
+| Iniciar con Windows, cambiar el idioma o salir | | Clic derecho en el icono |
 
 **En la línea guía:**
 
@@ -122,12 +123,12 @@ Para sacarlo, desmarcá «Iniciar con Windows», salí desde el icono y borrá `
 3. **Si va a cruzar, calcula a dónde.** Busca qué pantalla hay de ese lado a esa altura y pone el cursor en el punto que le corresponde. Lo que venía de envión lo conserva.
 4. **Nunca hace esperar al mouse.** Eso corre en un hilo propio, aparte de la ventana y sin consultar nada en disco.
 5. **En pausa, o con un solo monitor, deja de mirar.** Quita el enganche del todo.
-6. **Se vuelve a enganchar** al desbloquear la sesión, al salir de la suspensión y al cambiar los monitores.
+6. **Se vuelve a enganchar** al desbloquear la sesión, al salir de la suspensión y al cambiar los monitores. Cada 10 segundos comprueba además que Windows no lo haya desenganchado. Si no puede funcionar, lo dice y sigue intentando.
 
 ## Seguridad y privacidad
 
 - Ve los movimientos del mouse porque los necesita para corregirlos. No los guarda ni los manda a ningún lado.
-- **No mira el teclado**, salvo las teclas que apretás en su propia ventana.
+- **No mira el teclado**, salvo las teclas que apretás en su propia ventana. Para el atajo de pausa, es Windows quien le avisa.
 - No hace ninguna conexión, tampoco para buscar versiones nuevas.
 - No pide permisos de administrador.
 - Las bibliotecas para dibujar las carga solo desde la carpeta de Windows, no desde la carpeta donde lo pongas.
@@ -145,6 +146,8 @@ La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,
 | Prueba | Qué comprueba | Resultado |
 |---|---|---|
 | Cálculo | Cruces hacia los cuatro lados, esquinas, movimientos bruscos, tres monitores, tamaños mal informados, configuración dañada | Pasa |
+| Escritorios al azar | 3.000, de dos a cinco pantallas de tamaños distintos: siempre cruza derecho, no salta huecos y ninguna pantalla queda inalcanzable | Pasa |
+| Fallas a propósito | Windows rechaza el enganche o lo quita sin avisar, no se puede guardar, el relevo no arranca | Se recupera, en Wine |
 | Con el botón apretado | Los mismos 50 cruces, como al arrastrar una ventana | Pasa en Wine |
 | Cursor encerrado | Un programa lo encierra en un monitor, como hacen los juegos, y Mouser lo respeta | Pasa en Wine. Falta con juegos reales |
 | Idiomas | Se cambia desde el menú, se recuerda, y la diagonal acepta punto y coma | Pasa en Wine |
@@ -188,7 +191,7 @@ Solo hacen falta Linux y Docker:
 ```bash
 tools/compilar.sh          # pruebas, clippy y compilación; deja mouser.exe y sus licencias en dist/
 tools/probar.sh            # lo usa en Wine con dos monitores virtuales; guarda capturas en .cache/humo
-tools/probar.sh cruces     # una sola parte: cruces, ventana, sistema, aspecto, idiomas, sesion o relevo
+tools/probar.sh cruces     # una sola parte: cruces, ventana, sistema, aspecto, idiomas, sesion, relevo, fallas, rechazo, sordo o disco
 ```
 
 ## Licencia
