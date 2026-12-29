@@ -9,6 +9,13 @@
 
 A tiny Windows app with one obsession: your cursor moves from one monitor to the next *at the same height*.
 
+[![Rust](https://img.shields.io/badge/Rust-2024-FF4F2E?style=flat-square&labelColor=343840&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Windows 10 or later](https://img.shields.io/badge/Windows-10%20%7C%2011-FF4F2E?style=flat-square&labelColor=343840)](https://github.com/reiterstahl/mouser/releases/latest)
+[![Win32](https://img.shields.io/badge/API-Win32-FF4F2E?style=flat-square&labelColor=343840)](https://github.com/microsoft/windows-rs)
+[![Direct2D](https://img.shields.io/badge/Graphics-Direct2D-FF4F2E?style=flat-square&labelColor=343840)](https://learn.microsoft.com/windows/win32/direct2d/direct2d-portal)
+[![Latest release](https://img.shields.io/github/v/release/reiterstahl/mouser?style=flat-square&label=Release&color=FF4F2E&labelColor=343840)](https://github.com/reiterstahl/mouser/releases/latest)
+[![License GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-FF4F2E?style=flat-square&labelColor=343840)](LICENSE)
+
 Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and **[Pidi](https://github.com/reiterstahl/pidi)**, the PDF reader.
 
 **[⬇ Download Mouser 0.2.1 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.1/mouser.exe)**

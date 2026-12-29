@@ -9,6 +9,13 @@
 
 Una app mínima para Windows con una sola obsesión: que el cursor pase de un monitor a otro *a la misma altura*.
 
+[![Rust](https://img.shields.io/badge/Rust-2024-FF4F2E?style=flat-square&labelColor=343840&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![Windows 10 o posterior](https://img.shields.io/badge/Windows-10%20%7C%2011-FF4F2E?style=flat-square&labelColor=343840)](https://github.com/reiterstahl/mouser/releases/latest)
+[![Win32](https://img.shields.io/badge/API-Win32-FF4F2E?style=flat-square&labelColor=343840)](https://github.com/microsoft/windows-rs)
+[![Direct2D](https://img.shields.io/badge/Dibujo-Direct2D-FF4F2E?style=flat-square&labelColor=343840)](https://learn.microsoft.com/windows/win32/direct2d/direct2d-portal)
+[![Última versión](https://img.shields.io/github/v/release/reiterstahl/mouser?style=flat-square&label=Versi%C3%B3n&color=FF4F2E&labelColor=343840)](https://github.com/reiterstahl/mouser/releases/latest)
+[![Licencia GPL-3.0](https://img.shields.io/badge/Licencia-GPL--3.0-FF4F2E?style=flat-square&labelColor=343840)](LICENSE)
+
 De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imágenes, y **[Pidi](https://github.com/reiterstahl/pidi)**, el lector de PDF.
 
 **[⬇ Descargar Mouser 0.2.1 para Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.1/mouser.exe)**
