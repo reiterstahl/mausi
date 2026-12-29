@@ -11,7 +11,7 @@ A tiny Windows app with one obsession: your cursor moves from one monitor to the
 
 Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and **[Pidi](https://github.com/reiterstahl/pidi)**, the PDF reader.
 
-**[⬇ Download Mouser 0.1.0 for Windows (.exe, 520 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.1.0/mouser.exe)**
+**[⬇ Download Mouser 0.2.0 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.0/mouser.exe)**
 
 [All versions](https://github.com/reiterstahl/mouser/releases)
 
@@ -31,7 +31,7 @@ It happens because **Windows arranges monitors in pixels, and a pixel is not the
 
 Mouser arranges them in millimeters, the way they sit on your desk.
 
-![Mouser's window on Windows, with a ProArt PA279CDV in portrait and a ROG XG32UCWMG in landscape](docs/img/mouser.png)
+![Mouser's window on Windows, with a ProArt PA279CDV in portrait and a ROG XG32UCWMG in landscape](docs/img/mouser-en.png)
 
 <div align="center"><sub>On Windows, with a ProArt and a ROG sold as 27″ and 32″. Mouser goes by the real size of the panel.</sub></div>
 
@@ -45,12 +45,10 @@ Mouser arranges them in millimeters, the way they sit on your desk.
 
 ## How to use it
 
-The interface is only in Spanish for now, so the names below are the ones you will see.
-
 1. **Open `mouser.exe`.** It recognizes your monitors, their resolution and their diagonal. If a diagonal is wrong, correct it.
 2. **Drag the screens** until they look like your desk.
-3. **Press "Ajustar con la línea guía"** (adjust with the guide line). A line runs across every screen at the height of the mouse. If it breaks between two of them, fix it with <kbd>↑</kbd> and <kbd>↓</kbd> until it runs straight, and save with <kbd>Enter</kbd>.
-4. **Check "Iniciar con Windows"** (start with Windows) and forget about it.
+3. **Press "Adjust with the guide line".** A line runs across every screen at the height of the mouse. If it breaks between two of them, fix it with <kbd>↑</kbd> and <kbd>↓</kbd> until it runs straight, and save with <kbd>Enter</kbd>.
+4. **Check "Start with Windows"** and forget about it.
 
 ## Features
 
@@ -62,19 +60,19 @@ The interface is only in Spanish for now, so the names below are the ones you wi
 - **Several desks:** it remembers one arrangement for each set of monitors, and another if you rotate one. Plug them in and the right one comes back.
 - **Leaves games alone:** if a game confines or hides the cursor, Mouser stays out of it.
 - **Touch, pen and remote desktop** work as always.
+- **In English or Spanish**, following Windows. Right-click the icon next to the clock to choose the other one.
 - **Pause** it from the icon next to the clock, to compare or whenever you need to.
 
 ## Status
 
-**Version 0.1.0**, the first one, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
+**Version 0.2.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
 
 For now:
 
-- **The interface is only in Spanish.**
 - **It is not code-signed**, so SmartScreen may show a warning: "More info", then "Run anyway".
 - **With an administrator window in front**, such as Task Manager, the cursor crosses the way it always did: Windows doesn't show the mouse to ordinary programs. Running Mouser as administrator too avoids it.
 
-To remove it, uncheck "Iniciar con Windows", exit from the icon, and delete `mouser.exe` and the `%APPDATA%\Mouser` folder.
+To remove it, uncheck "Start with Windows", exit from the icon, and delete `mouser.exe` and the `%APPDATA%\Mouser` folder.
 
 ## Controls
 
@@ -86,7 +84,7 @@ To remove it, uncheck "Iniciar con Windows", exit from the icon, and delete `mou
 | Change the diagonal | Type the number, then <kbd>Enter</kbd> | <kbd>−</kbd> and <kbd>+</kbd> buttons |
 | Hide the window | <kbd>Esc</kbd> | Close it |
 | Open it again | | Click the icon next to the clock |
-| Pause, start with Windows or exit | | Right-click the icon |
+| Pause, start with Windows, change the language or exit | | Right-click the icon |
 
 **In the guide line:**
 
@@ -130,6 +128,8 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | Calculations | Crossing in all four directions, corners, sudden movements, three monitors, wrongly reported sizes, a damaged settings file | Pass |
 | With the button held | The same 50 crossings, as when dragging a window | Pass under Wine |
 | Confined cursor | A program confines it to one monitor, as games do, and Mouser respects it | Pass under Wine. Real games still to be tested |
+| Languages | It changes from the menu, is remembered, and the diagonal takes a point or a comma | Pass under Wine |
+| Session | Pausing and resuming very fast, and unlocking with the guide line open | Pass under Wine |
 | Unplugged monitor | When it comes back, so does its arrangement | Pass under Wine |
 | Like a person | Types diagonals, drags screens, uses the guide line, saves and cancels, hides the window and opens it again | Pass under Wine |
 | Real Windows | First real use, with two 4K monitors of different sizes | Works |
@@ -153,6 +153,7 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | `src/gancho.rs` | Watches the mouse and corrects the crossings |
 | `src/edid.rs`, `src/monitores.rs` | Which monitors there are and how big they are |
 | `src/config.rs` | What Mouser remembers |
+| `src/idioma.rs` | Every text, in Spanish and in English |
 | `src/ventana.rs`, `src/vistas.rs`, `src/pintura.rs` | Window, guide line and tray icon |
 | `src/marca.rs`, `arte` | Logo and animation |
 | `examples/probar.rs` | Moves the mouse and measures where it comes out |
@@ -167,7 +168,7 @@ You only need Linux and Docker:
 ```bash
 tools/compilar.sh          # tests, lints and builds; leaves mouser.exe and its licenses in dist/
 tools/probar.sh            # uses it under Wine with two virtual monitors; saves screenshots in .cache/humo
-tools/probar.sh cruces     # just one part: cruces, ventana, sistema or aspecto
+tools/probar.sh cruces     # just one part: cruces, ventana, sistema, aspecto, idiomas or sesion
 ```
 
 ## License

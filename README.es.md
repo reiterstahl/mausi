@@ -11,7 +11,7 @@ Una app mínima para Windows con una sola obsesión: que el cursor pase de un mo
 
 De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imágenes, y **[Pidi](https://github.com/reiterstahl/pidi)**, el lector de PDF.
 
-**[⬇ Descargar Mouser 0.1.0 para Windows (.exe, 520 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.1.0/mouser.exe)**
+**[⬇ Descargar Mouser 0.2.0 para Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.2.0/mouser.exe)**
 
 [Todas las versiones](https://github.com/reiterstahl/mouser/releases)
 
@@ -60,15 +60,15 @@ Mouser los acomoda en milímetros, como están en tu mesa.
 - **Varios escritorios:** recuerda un acomodo para cada conjunto de monitores, y otro si girás alguno. Al enchufarlos vuelve el que corresponde.
 - **No molesta a los juegos:** si encierran o esconden el cursor, Mouser no interviene.
 - **Dedo, lápiz y escritorio remoto** quedan como siempre.
+- **En español o en inglés**, según Windows. Se puede elegir otro con clic derecho en el icono junto al reloj.
 - **Pausa** desde el icono junto al reloj, para comparar o para lo que haga falta.
 
 ## Estado
 
-**Versión 0.1.0**, la primera, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
+**Versión 0.2.0**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
 
 Por ahora:
 
-- **La interfaz está solo en español.**
 - **No tiene firma digital**, así que SmartScreen puede mostrar una advertencia: «Más información» y después «Ejecutar de todas formas».
 - **Con una ventana de administrador al frente**, como el Administrador de tareas, el cursor cruza como siempre: Windows no les muestra el mouse a los programas comunes. Se evita abriendo Mouser también como administrador.
 
@@ -84,7 +84,7 @@ Para sacarlo, desmarcá «Iniciar con Windows», salí desde el icono y borrá `
 | Cambiar la diagonal | Escribir el número y <kbd>Enter</kbd> | Botones <kbd>−</kbd> y <kbd>+</kbd> |
 | Esconder la ventana | <kbd>Esc</kbd> | Cerrarla |
 | Volver a abrirla | | Clic en el icono junto al reloj |
-| Pausar, iniciar con Windows o salir | | Clic derecho en el icono |
+| Pausar, iniciar con Windows, cambiar el idioma o salir | | Clic derecho en el icono |
 
 **En la línea guía:**
 
@@ -128,6 +128,8 @@ La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,
 | Cálculo | Cruces hacia los cuatro lados, esquinas, movimientos bruscos, tres monitores, tamaños mal informados, configuración dañada | Pasa |
 | Con el botón apretado | Los mismos 50 cruces, como al arrastrar una ventana | Pasa en Wine |
 | Cursor encerrado | Un programa lo encierra en un monitor, como hacen los juegos, y Mouser lo respeta | Pasa en Wine. Falta con juegos reales |
+| Idiomas | Se cambia desde el menú, se recuerda, y la diagonal acepta punto y coma | Pasa en Wine |
+| Sesión | Pausar y reactivar muy rápido, y desbloquear con la línea guía abierta | Pasa en Wine |
 | Monitor desenchufado | Al volver, vuelve su acomodo | Pasa en Wine |
 | Como una persona | Escribe diagonales, arrastra pantallas, usa la línea guía, guarda y cancela, esconde la ventana y la vuelve a abrir | Pasa en Wine |
 | Windows de verdad | Primer uso real, con dos monitores 4K de distinto tamaño | Funciona |
@@ -151,6 +153,7 @@ La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,
 | `src/gancho.rs` | Mira el mouse y corrige los cruces |
 | `src/edid.rs`, `src/monitores.rs` | Qué monitores hay y cuánto miden |
 | `src/config.rs` | Lo que Mouser recuerda |
+| `src/idioma.rs` | Todos los textos, en español y en inglés |
 | `src/ventana.rs`, `src/vistas.rs`, `src/pintura.rs` | Ventana, línea guía e icono junto al reloj |
 | `src/marca.rs`, `arte` | Logo y animación |
 | `examples/probar.rs` | Mueve el mouse y mide dónde aparece |
@@ -165,7 +168,7 @@ Solo hacen falta Linux y Docker:
 ```bash
 tools/compilar.sh          # pruebas, clippy y compilación; deja mouser.exe y sus licencias en dist/
 tools/probar.sh            # lo usa en Wine con dos monitores virtuales; guarda capturas en .cache/humo
-tools/probar.sh cruces     # una sola parte: cruces, ventana, sistema o aspecto
+tools/probar.sh cruces     # una sola parte: cruces, ventana, sistema, aspecto, idiomas o sesion
 ```
 
 ## Licencia
