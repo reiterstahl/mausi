@@ -5,7 +5,7 @@
 
 use nucleo::geometria::{Pantalla, Paso, mover};
 use std::cell::{Cell, RefCell};
-use std::sync::mpsc;
+use std::sync::{Arc, Mutex, mpsc};
 use windows::Win32::Foundation::{LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::System::Threading::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -27,12 +27,15 @@ const CAMBIO: u32 = WM_APP + 1;
 
 pub struct Gancho {
     hilo: u32,
-    pub simulados: bool,
+    pendiente: Arc<Mutex<Option<Mapa>>>,
+    simulados: bool,
 }
 
 impl Gancho {
     pub fn arrancar(simulados: bool) -> Self {
         let (avisar, esperar) = mpsc::channel();
+        let pendiente = Arc::new(Mutex::new(None::<Mapa>));
+        let cambios = Arc::clone(&pendiente);
         std::thread::spawn(move || unsafe {
             let mut m = MSG::default();
             // Crea la cola de mensajes antes de que alguien escriba en ella.
@@ -41,29 +44,37 @@ impl Gancho {
             _ = avisar.send(GetCurrentThreadId());
             let mut puesto: Option<HHOOK> = None;
             while GetMessageW(&mut m, None, 0, 0).0 > 0 {
-                if m.message == CAMBIO {
-                    let mapa = *Box::from_raw(m.lParam.0 as *mut Mapa);
-                    // Se pone de nuevo cada vez: Windows quita sin avisar los que alguna vez tardaron.
-                    if let Some(h) = puesto.take() {
-                        _ = UnhookWindowsHookEx(h);
-                    }
-                    if mapa.pantallas.len() > 1 {
-                        puesto = SetWindowsHookExW(WH_MOUSE_LL, Some(al_mover), None, 0).ok();
-                    }
-                    MAPA.set(mapa);
+                if m.message != CAMBIO {
+                    continue;
                 }
+                // El mensaje solo despierta al hilo. El mapa pertenece a Rust y el gancho
+                // consulta su copia local sin tomar el bloqueo en cada movimiento.
+                let Some(mapa) = cambios.lock().unwrap().take() else { continue };
+                // Se pone de nuevo cada vez: Windows quita sin avisar los que alguna vez tardaron.
+                if let Some(h) = puesto.take() {
+                    _ = UnhookWindowsHookEx(h);
+                }
+                if mapa.pantallas.len() > 1 {
+                    puesto = SetWindowsHookExW(WH_MOUSE_LL, Some(al_mover), None, 0).ok();
+                }
+                MAPA.set(mapa);
+            }
+            if let Some(h) = puesto {
+                _ = UnhookWindowsHookEx(h);
             }
         });
-        Self { hilo: esperar.recv().unwrap_or(0), simulados }
+        Self { hilo: esperar.recv().unwrap_or(0), pendiente, simulados }
     }
 
     /// Cambia el acomodo. Sin pantallas, o con una sola, deja de mirar el ratón.
     pub fn usar(&self, pantallas: Vec<Pantalla>, saltar: bool) {
-        let mapa = Box::into_raw(Box::new(Mapa { pantallas, saltar, simulados: self.simulados }));
-        unsafe {
-            if PostThreadMessageW(self.hilo, CAMBIO, WPARAM(0), LPARAM(mapa as isize)).is_err() {
-                drop(Box::from_raw(mapa));
-            }
+        let mapa = Mapa { pantallas, saltar, simulados: self.simulados };
+        let mut pendiente = self.pendiente.lock().unwrap();
+        // Si ya hay un aviso en la cola, alcanza con reemplazar el acomodo pendiente.
+        if pendiente.replace(mapa).is_none()
+            && unsafe { PostThreadMessageW(self.hilo, CAMBIO, WPARAM(0), LPARAM(0)) }.is_err()
+        {
+            *pendiente = None;
         }
     }
 }
@@ -87,35 +98,31 @@ fn corregir(e: &MSLLHOOKSTRUCT) -> bool {
     if MOVIENDO.get() || e.dwExtraInfo & 0xFFFF_FF00 == DEDO_O_LAPIZ {
         return false;
     }
+    // Un programa que mueve el cursor (escritorio remoto, automatización) sabe adónde lo lleva.
+    if e.flags & LLMHF_INJECTED != 0 && !MAPA.with_borrow(|m| m.simulados) {
+        return false;
+    }
     let mut antes = POINT::default();
     if unsafe { GetCursorPos(&mut antes) }.is_err() {
         return false;
     }
-    let paso = MAPA.with_borrow(|m| {
-        // Un programa que mueve el cursor (escritorio remoto, automatización) sabe adónde lo lleva.
-        if e.flags & LLMHF_INJECTED != 0 && !m.simulados {
-            return Paso::Libre;
-        }
-        mover(&m.pantallas, (antes.x, antes.y), (e.pt.x, e.pt.y), m.saltar)
-    });
+    let paso =
+        MAPA.with_borrow(|m| mover(&m.pantallas, (antes.x, antes.y), (e.pt.x, e.pt.y), m.saltar));
     let Paso::A(x, y) = paso else { return false };
     if !esta_suelto(x, y) {
         return false;
     }
     MOVIENDO.set(true);
     // Entre monitores con distinta escala, Windows a veces lo deja corrido la primera vez.
-    for _ in 0..2 {
+    let movido = unsafe { SetCursorPos(x, y) }.is_ok();
+    if movido {
         let mut quedo = POINT::default();
-        unsafe {
-            _ = SetCursorPos(x, y);
-            _ = GetCursorPos(&mut quedo);
-        }
-        if (quedo.x, quedo.y) == (x, y) {
-            break;
+        if unsafe { GetCursorPos(&mut quedo) }.is_ok() && (quedo.x, quedo.y) != (x, y) {
+            _ = unsafe { SetCursorPos(x, y) };
         }
     }
     MOVIENDO.set(false);
-    true
+    movido
 }
 
 /// Los juegos encierran el cursor en su ventana o lo esconden. En los dos casos, no se toca.
@@ -123,8 +130,12 @@ fn esta_suelto(x: i32, y: i32) -> bool {
     let mut jaula = RECT::default();
     let mut cursor = CURSORINFO { cbSize: size_of::<CURSORINFO>() as u32, ..Default::default() };
     unsafe {
-        let cabe = GetClipCursor(&mut jaula).is_err()
-            || (x >= jaula.left && x < jaula.right && y >= jaula.top && y < jaula.bottom);
-        cabe && (GetCursorInfo(&mut cursor).is_err() || cursor.flags.0 != 0)
+        GetClipCursor(&mut jaula).is_ok()
+            && x >= jaula.left
+            && x < jaula.right
+            && y >= jaula.top
+            && y < jaula.bottom
+            && GetCursorInfo(&mut cursor).is_ok()
+            && cursor.flags == CURSOR_SHOWING
     }
 }

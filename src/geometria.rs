@@ -102,7 +102,7 @@ impl Pantalla {
 /// Por dónde sale primero del monitor un movimiento que termina afuera.
 fn salida(p: &Px, desde: (i32, i32), hacia: (i32, i32)) -> Lado {
     // Parte del recorrido que se hace antes de tocar cada borde.
-    let parte = |a: i32, b: i32, borde: i32| (borde - a) as f64 / (b - a) as f64;
+    let parte = |a: i32, b: i32, borde: i32| (borde as f64 - a as f64) / (b as f64 - a as f64);
     let mut mejor = (f64::INFINITY, Lado::Derecha);
     let mut probar = |afuera: bool, t: f64, lado: Lado| {
         if afuera && t < mejor.0 {
@@ -237,14 +237,20 @@ fn se_pisan(a: &Pantalla, b: &Pantalla) -> bool {
 
 /// Deja a un monitor tocando a otro y sin pisar a ninguno, lo más cerca posible de donde está.
 pub fn asentar(ps: &mut [Pantalla], i: usize) {
-    let yo = ps[i].clone();
+    let yo = &ps[i];
+    let mut prueba = yo.clone();
+    let (w, h) = (yo.ancho(), yo.alto());
+    // En una pantalla muy angosta el borde completo puede medir menos que CONTACTO.
+    let ajustar = |pos: f64, largo: f64, inicio: f64, otro: f64| {
+        let contacto = CONTACTO.min(largo).min(otro);
+        pos.clamp(inicio - (largo - contacto), inicio + (otro - contacto))
+    };
     let mut mejor: Option<(f64, f64, f64)> = None;
     for b in ps.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, b)| b) {
-        let (w, h) = (yo.ancho(), yo.alto());
-        let y = yo.y.clamp(b.y - h + CONTACTO, b.abajo() - CONTACTO);
-        let x = yo.x.clamp(b.x - w + CONTACTO, b.derecha() - CONTACTO);
+        let y = ajustar(yo.y, h, b.y, b.alto());
+        let x = ajustar(yo.x, w, b.x, b.ancho());
         for (x, y) in [(b.x - w, y), (b.derecha(), y), (x, b.y - h), (x, b.abajo())] {
-            let prueba = Pantalla { x, y, ..yo.clone() };
+            (prueba.x, prueba.y) = (x, y);
             if ps.iter().enumerate().any(|(j, o)| j != i && se_pisan(&prueba, o)) {
                 continue;
             }
@@ -307,7 +313,7 @@ pub fn cambiar_diagonal(ps: &mut [Pantalla], i: usize, pulgadas: f64) {
 
 /// Al arrastrar, acerca los bordes y los centros a los de los demás si quedan a menos de `margen`.
 pub fn imantar(ps: &mut [Pantalla], i: usize, margen: f64) {
-    let yo = ps[i].clone();
+    let yo = &ps[i];
     let (w, h) = (yo.ancho(), yo.alto());
     let (mut dx, mut dy) = (margen, margen);
     for b in ps.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, b)| b) {
@@ -424,6 +430,7 @@ mod pruebas {
         let Paso::A(x, y) = mover(&ps, (300, 1000), (-9000, 1000), false) else { panic!() };
         assert_eq!(x, -2160);
         assert!(ps[0].px.contiene((x, y)));
+        assert_eq!(mover(&ps, (300, 1000), (i32::MIN, 1000), false), Paso::A(x, y));
     }
 
     #[test]
@@ -459,6 +466,15 @@ mod pruebas {
         (ps[0].x, ps[0].y) = (-5000.0, -5000.0);
         asentar(&mut ps, 0);
         assert!((ps[0].derecha() - ps[1].x).abs() < 1e-9 || (ps[0].abajo() - ps[1].y).abs() < 1e-9);
+    }
+
+    #[test]
+    fn contacto_en_pantallas_muy_angostas() {
+        let mut ps = [pantalla("a", 0, 0, 1920, 160, 5.0), pantalla("b", 1920, 0, 1920, 160, 5.0)];
+        ps[1].x = ps[0].derecha() + 0.5;
+        ps[1].y = 2.0;
+        asentar(&mut ps, 1);
+        assert_eq!((ps[1].x, ps[1].y), (ps[0].derecha(), ps[0].y));
     }
 
     #[test]

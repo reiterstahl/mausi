@@ -1,5 +1,7 @@
 //! EDID: la ficha que cada monitor le entrega a la computadora, con su modelo y su tamaño.
 
+use crate::geometria::{DIAGONAL_MAXIMA, DIAGONAL_MINIMA};
+
 #[derive(Debug, PartialEq)]
 pub struct Ficha {
     /// Fabricante, modelo y número de serie; no cambia al enchufarlo en otro conector.
@@ -47,7 +49,9 @@ pub fn leer(d: &[u8]) -> Option<Ficha> {
         (false, true) => Some(cm),
         _ => None,
     };
-    let diagonal = medida.map(|(a, b)| (f64::hypot(a, b) / 25.4 * 10.0).round() / 10.0);
+    let diagonal = medida
+        .map(|(a, b)| (f64::hypot(a, b) / 25.4 * 10.0).round() / 10.0)
+        .filter(|n| (DIAGONAL_MINIMA..=DIAGONAL_MAXIMA).contains(n));
     Some(Ficha { id, nombre, diagonal })
 }
 
@@ -82,6 +86,8 @@ mod pruebas {
         assert_eq!(leer(&ficha((60, 34), (16, 9))).unwrap().diagonal, Some(27.2));
         assert_eq!(leer(&ficha((60, 34), (160, 90))).unwrap().diagonal, Some(27.2));
         assert_eq!(leer(&ficha((0, 0), (0, 0))).unwrap().diagonal, None);
+        assert_eq!(leer(&ficha((0, 0), (50, 50))).unwrap().diagonal, None);
+        assert_eq!(leer(&ficha((0, 0), (4095, 4095))).unwrap().diagonal, None);
         assert_eq!(leer(&[0; 128]), None);
         assert_eq!(leer(&[]), None);
     }

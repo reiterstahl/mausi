@@ -5,6 +5,9 @@
 
 use crate::geometria::{DIAGONAL_MAXIMA, DIAGONAL_MINIMA, Pantalla, acomodar};
 use std::collections::BTreeMap;
+use std::fs::{self, File};
+use std::io::{self, Write};
+use std::path::Path;
 
 /// Diagonal en pulgadas y esquina en milímetros.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -12,6 +15,20 @@ struct Lugar {
     diagonal: f64,
     x: f64,
     y: f64,
+}
+
+impl Lugar {
+    fn leer(valor: &str) -> Option<Self> {
+        let mut campos = valor.split(['#', ';']).next()?.split_whitespace();
+        let diagonal = campos.next()?.parse().ok()?;
+        let x: f64 = campos.next()?.parse().ok()?;
+        let y: f64 = campos.next()?.parse().ok()?;
+        (campos.next().is_none()
+            && (DIAGONAL_MINIMA..=DIAGONAL_MAXIMA).contains(&diagonal)
+            && x.abs() < 1e5
+            && y.abs() < 1e5)
+            .then_some(Self { diagonal, x, y })
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -32,30 +49,23 @@ fn conjunto(ps: &[Pantalla]) -> String {
 impl Config {
     pub fn leer(texto: &str) -> Self {
         let mut c = Self::default();
-        let mut seccion: Option<String> = None;
+        let mut seccion = None;
         for linea in texto.lines().map(str::trim) {
             if let Some(s) = linea.strip_prefix('[').and_then(|l| l.strip_suffix(']')) {
-                seccion = Some(s.to_string());
+                seccion = Some(s);
                 continue;
             }
             let Some((clave, valor)) = linea.split_once('=').map(|(c, v)| (c.trim(), v.trim()))
             else {
                 continue;
             };
-            match (&seccion, clave) {
+            match (seccion, clave) {
                 (None, "pausado") => c.pausado = valor == "si",
                 (None, "saltar") => c.saltar = valor == "si",
                 (None, _) => {}
                 (Some(s), id) => {
-                    let n: Vec<f64> =
-                        valor.split_whitespace().filter_map(|v| v.parse().ok()).collect();
-                    if let [diagonal, x, y] = n[..]
-                        && (DIAGONAL_MINIMA..=DIAGONAL_MAXIMA).contains(&diagonal)
-                        && x.abs() < 1e5
-                        && y.abs() < 1e5
-                    {
-                        let lugar = Lugar { diagonal, x, y };
-                        c.acomodos.entry(s.clone()).or_default().insert(id.to_string(), lugar);
+                    if let Some(lugar) = Lugar::leer(valor) {
+                        c.acomodos.entry(s.to_string()).or_default().insert(id.to_string(), lugar);
                     }
                 }
             }
@@ -78,6 +88,20 @@ impl Config {
             }
         }
         t
+    }
+
+    /// Solo reemplaza el archivo una vez escrito el acomodo completo.
+    pub fn guardar(&self, destino: &Path) -> io::Result<()> {
+        let nuevo = destino.with_extension(format!("{}.nuevo", std::process::id()));
+        // La creación exclusiva evita truncar un archivo o seguir un enlace preexistente.
+        let mut archivo = File::create_new(&nuevo)?;
+        let escrito = archivo.write_all(self.escribir().as_bytes());
+        drop(archivo);
+        let resultado = escrito.and_then(|_| fs::rename(&nuevo, destino));
+        if resultado.is_err() {
+            _ = fs::remove_file(nuevo);
+        }
+        resultado
     }
 
     /// Pone cada monitor donde quedó la última vez. Devuelve `false` si este conjunto es nuevo y el
@@ -147,6 +171,39 @@ mod pruebas {
         let mut girado = dos(false);
         assert!(!leida.aplicar(&mut girado));
         assert_eq!(girado[0].diagonal, 26.9);
+    }
+
+    #[test]
+    fn guardar_respeta_un_temporal_ajeno_y_limpia_el_propio_si_falla() {
+        let dir = std::env::temp_dir().join(format!("mouser-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let destino = dir.join("mouser.ini");
+        let temporal = destino.with_extension(format!("{}.nuevo", std::process::id()));
+        let c = Config { saltar: true, ..Config::default() };
+        fs::write(&destino, "anterior").unwrap();
+        fs::write(&temporal, "ajeno").unwrap();
+        assert_eq!(c.guardar(&destino).unwrap_err().kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read_to_string(&destino).unwrap(), "anterior");
+        assert_eq!(fs::read_to_string(&temporal).unwrap(), "ajeno");
+        fs::remove_file(&temporal).unwrap();
+        c.guardar(&destino).unwrap();
+        assert_eq!(fs::read_to_string(&destino).unwrap(), c.escribir());
+        fs::remove_file(&destino).unwrap();
+        fs::create_dir(&destino).unwrap();
+        assert!(c.guardar(&destino).is_err());
+        assert!(!temporal.exists());
+        fs::remove_dir(&destino).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn los_campos_invalidos_no_desplazan_las_coordenadas() {
+        assert_eq!(Lugar::leer("27 ? 10 20"), None);
+        assert_eq!(Lugar::leer("27 10 20 30"), None);
+        assert_eq!(
+            Lugar::leer("27 10 20 # monitor 1"),
+            Some(Lugar { diagonal: 27.0, x: 10.0, y: 20.0 })
+        );
     }
 
     #[test]
