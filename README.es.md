@@ -1,0 +1,175 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="arte/mouser-animado-fondo-oscuro.svg">
+  <img src="arte/mouser-animado.svg" width="360" alt="Mouser">
+</picture>
+
+**Cruzá derecho. Aparecé derecho.**
+
+Una app mínima para Windows con una sola obsesión: que el cursor pase de un monitor a otro *a la misma altura*.
+
+De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imágenes, y **[Pidi](https://github.com/reiterstahl/pidi)**, el lector de PDF.
+
+**[⬇ Descargar Mouser 0.1.0 para Windows (.exe, 520 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.1.0/mouser.exe)**
+
+[Todas las versiones](https://github.com/reiterstahl/mouser/releases)
+
+[English](README.md) · **Español**
+
+</div>
+
+![A la izquierda, Windows: el cursor cruza de un monitor a otro y aparece 52 mm más abajo. A la derecha, Mouser: cruza en línea recta](docs/img/cruce.svg)
+
+<div align="center"><sub>A escala: un monitor de 27″ en vertical y uno de 31,5″ en horizontal, los dos 4K, emparejados en Windows por la esquina de abajo del horizontal.</sub></div>
+
+## El problema
+
+Vas con el mouse por la parte de arriba de un monitor, pasás al de al lado y el cursor aparece más abajo. O más arriba. Y lo perdés de vista.
+
+Pasa porque **Windows acomoda los monitores en píxeles, y un píxel no mide lo mismo en todos**. En uno 4K de 31,5″ es un 17 % más grande que en uno 4K de 27″. Si los emparejás abajo, quedan corridos arriba; si los emparejás arriba, quedan corridos abajo. Ningún acomodo de Windows lo resuelve en todo el borde.
+
+Mouser los acomoda en milímetros, como están en tu mesa.
+
+![Ventana de Mouser con un monitor vertical de 27″ y uno horizontal de 31,5″](docs/img/mouser.png)
+
+<div align="center"><sub>Captura hecha en Wine: ahí la letra es otra y los monitores no tienen nombre. En Windows aparece el modelo de cada uno.</sub></div>
+
+## La regla
+
+**Si no ayuda a cruzar derecho, queda afuera.**
+
+- Un solo archivo, sin instalador, sin cuentas y sin nada que configurar más allá de tus pantallas.
+- Se queda junto al reloj y no hace nada hasta que movés el mouse.
+- No se conecta a Internet.
+
+## Cómo se usa
+
+1. **Abrí `mouser.exe`.** Reconoce los monitores, su resolución y su diagonal. Si alguna diagonal no coincide, corregila.
+2. **Arrastrá las pantallas** hasta dejarlas como están en tu mesa.
+3. **Tocá «Ajustar con la línea guía».** Una línea atraviesa todas las pantallas a la altura del mouse. Si se corta al pasar de una a otra, corregila con <kbd>↑</kbd> y <kbd>↓</kbd> hasta que siga derecho, y guardá con <kbd>Enter</kbd>.
+4. **Marcá «Iniciar con Windows»** y olvidate.
+
+## Características
+
+- **Misma altura en todo el borde**, no solo en un punto. También entre monitores puestos uno arriba del otro.
+- **Medidas reales:** lee el tamaño que informa cada monitor, y se puede corregir de a una décima de pulgada.
+- **Línea guía:** para emparejar a ojo, sin regla ni cinta métrica. Las rayas cada 5 cm muestran además si las diagonales están bien.
+- **Cruza donde Windows no deja:** si en tu mesa hay una pantalla al lado, se puede pasar, aunque en el acomodo de Windows ahí no se toquen.
+- **Bordes sin pantalla al lado:** el cursor se queda, que es cómodo para agarrar una barra de desplazamiento. Si preferís, puede saltar a la pantalla más cercana.
+- **Varios escritorios:** recuerda un acomodo para cada conjunto de monitores, y otro si girás alguno. Al enchufarlos vuelve el que corresponde.
+- **No molesta a los juegos:** si encierran o esconden el cursor, Mouser no interviene.
+- **Dedo, lápiz y escritorio remoto** quedan como siempre.
+- **Pausa** desde el icono junto al reloj, para comparar o para lo que haga falta.
+
+## Estado
+
+**Versión 0.1.0**, la primera, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
+
+Por ahora:
+
+- **La interfaz está solo en español.**
+- **No tiene firma digital**, así que SmartScreen puede mostrar una advertencia: «Más información» y después «Ejecutar de todas formas».
+- **Con una ventana de administrador al frente**, como el Administrador de tareas, el cursor cruza como siempre: Windows no les muestra el mouse a los programas comunes. Se evita abriendo Mouser también como administrador.
+
+Para sacarlo, desmarcá «Iniciar con Windows», salí desde el icono y borrá `mouser.exe` y la carpeta `%APPDATA%\Mouser`.
+
+## Controles
+
+| Acción | Teclado | Mouse |
+|---|---|---|
+| Elegir otra pantalla | <kbd>Tab</kbd> | Clic |
+| Moverla | <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, de a 1 mm | Arrastrarla, o los botones con flechas |
+| Moverla de a 1 cm | <kbd>Mayús</kbd>+flechas | |
+| Cambiar la diagonal | Escribir el número y <kbd>Enter</kbd> | Botones <kbd>−</kbd> y <kbd>+</kbd> |
+| Esconder la ventana | <kbd>Esc</kbd> | Cerrarla |
+| Volver a abrirla | | Clic en el icono junto al reloj |
+| Pausar, iniciar con Windows o salir | | Clic derecho en el icono |
+
+**En la línea guía:**
+
+| Acción | Teclado | Mouse |
+|---|---|---|
+| Elegir a qué altura mirar | | Moverlo |
+| Correr la línea de la pantalla elegida, de a 1 mm | <kbd>↑</kbd> <kbd>↓</kbd> | Rueda |
+| Correrla de a 0,2 mm | <kbd>Mayús</kbd>+<kbd>↑</kbd> <kbd>↓</kbd> | <kbd>Mayús</kbd>+rueda |
+| Elegir otra pantalla | <kbd>Tab</kbd> | |
+| Guardar / cancelar | <kbd>Enter</kbd> / <kbd>Esc</kbd> | |
+
+## Cómo funciona
+
+1. **Todo pasa a milímetros.** Con la resolución y la diagonal se sabe cuánto mide un píxel en cada monitor. El acomodo guarda dónde está cada uno en tu mesa.
+2. **Mira cada movimiento antes que Windows.** Si el cursor sigue en el mismo monitor, no toca nada.
+3. **Si va a cruzar, calcula a dónde.** Busca qué pantalla hay de ese lado a esa altura y pone el cursor en el punto que le corresponde. Lo que venía de envión lo conserva.
+4. **Nunca hace esperar al mouse.** Eso corre en un hilo propio, aparte de la ventana y sin consultar nada en disco.
+5. **En pausa, o con un solo monitor, deja de mirar.** Quita el enganche del todo.
+6. **Se vuelve a enganchar** al desbloquear la sesión, al salir de la suspensión y al cambiar los monitores.
+
+## Seguridad y privacidad
+
+- Ve los movimientos del mouse porque los necesita para corregirlos. No los guarda ni los manda a ningún lado.
+- **No mira el teclado**, salvo las teclas que apretás en su propia ventana.
+- No hace ninguna conexión, tampoco para buscar versiones nuevas.
+- No pide permisos de administrador.
+- Las bibliotecas para dibujar las carga solo desde la carpeta de Windows, no desde la carpeta donde lo pongas.
+- Lo único que escribe es `%APPDATA%\Mouser\mouser.ini`, un texto que podés leer, y el inicio con Windows si lo activás.
+
+## Cómo lo probamos
+
+La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,5″ en horizontal. Mueve el mouse de uno a otro en 25 alturas, ida y vuelta, y mide dónde aparece:
+
+| 50 cruces | A distinta altura | Peor diferencia |
+|---|---:|---:|
+| Mouser en pausa | 42 | 85 mm |
+| **Mouser activo** | **0** | **0,08 mm** |
+
+| Prueba | Qué comprueba | Resultado |
+|---|---|---|
+| Cálculo | Cruces hacia los cuatro lados, esquinas, movimientos bruscos, tres monitores, tamaños mal informados, configuración dañada | Pasa |
+| Con el botón apretado | Los mismos 50 cruces, como al arrastrar una ventana | Pasa en Wine |
+| Cursor encerrado | Un programa lo encierra en un monitor, como hacen los juegos, y Mouser lo respeta | Pasa en Wine. Falta con juegos reales |
+| Monitor desenchufado | Al volver, vuelve su acomodo | Pasa en Wine |
+| Como una persona | Escribe diagonales, arrastra pantallas, usa la línea guía, guarda y cancela, esconde la ventana y la vuelve a abrir | Pasa en Wine |
+| Windows de verdad | Primer uso real, con dos monitores 4K de distinto tamaño | Funciona |
+
+## Tecnología
+
+| Tecnología | Para qué |
+|---|---|
+| [Rust](https://www.rust-lang.org) | Todo el programa, compilado a código nativo, sin entorno de ejecución ni framework de interfaz |
+| [windows-rs](https://github.com/microsoft/windows-rs) | Acceso directo a la API de Windows |
+| Win32 | Ventana, icono y enganche del mouse |
+| Direct2D y DirectWrite | Dibujo de la ventana y de la línea guía |
+| EDID | La ficha donde cada monitor informa su modelo y su tamaño |
+| Docker, MinGW-w64, Wine y Xorg | Compilar y probar para Windows desde Linux |
+
+## Organización
+
+| Archivo o carpeta | Contenido |
+|---|---|
+| `src/geometria.rs` | El escritorio en milímetros y a dónde va el cursor al cruzar |
+| `src/gancho.rs` | Mira el mouse y corrige los cruces |
+| `src/edid.rs`, `src/monitores.rs` | Qué monitores hay y cuánto miden |
+| `src/config.rs` | Lo que Mouser recuerda |
+| `src/ventana.rs`, `src/vistas.rs`, `src/pintura.rs` | Ventana, línea guía e icono junto al reloj |
+| `src/marca.rs`, `arte` | Logo y animación |
+| `examples/probar.rs` | Mueve el mouse y mide dónde aparece |
+| `tools` | Compilación, pruebas, iconos y el dibujo de arriba |
+
+El código y sus comentarios están en español.
+
+## Compilar
+
+Solo hacen falta Linux y Docker:
+
+```bash
+tools/compilar.sh          # pruebas, clippy y compilación; deja mouser.exe y sus licencias en dist/
+tools/probar.sh            # lo usa en Wine con dos monitores virtuales; guarda capturas en .cache/humo
+tools/probar.sh cruces     # una sola parte: cruces, ventana, sistema o aspecto
+```
+
+## Licencia
+
+Mouser es software libre bajo la [GPL-3.0](LICENSE): podés usarlo, estudiarlo, compartirlo y modificarlo. Si distribuís tu propia versión, tenés que compartir su código con la misma licencia.
+
+Cada versión trae `LICENCIAS.txt`, con las licencias de las bibliotecas que usa.

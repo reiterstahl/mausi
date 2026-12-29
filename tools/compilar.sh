@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prueba el núcleo, revisa el código y deja dist/mouser.exe. Las tres tareas corren a la vez, cada una
+# Prueba el núcleo, revisa el código y deja dist/mouser.exe con sus licencias. Las tres tareas corren a la vez, cada una
 # con su carpeta y su tope de memoria.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -16,7 +16,7 @@ lanzar() {
 }
 lanzar pruebas "cargo fmt --check; cargo test --locked --lib"
 lanzar clippy "cargo clippy --locked --target $W --all-targets -- -D warnings"
-lanzar compilar "cargo build --locked --release --target $W --bins --examples"
+lanzar compilar "cargo build --locked --release --target $W --bins --examples; python3 tools/licencias.py"
 fallo=0
 for nombre in "${!tareas[@]}"; do
   if wait "${tareas[$nombre]}"; then echo "✔ $nombre"
