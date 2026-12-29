@@ -31,9 +31,9 @@ Pasa porque **Windows acomoda los monitores en píxeles, y un píxel no mide lo 
 
 Mouser los acomoda en milímetros, como están en tu mesa.
 
-![Ventana de Mouser con un monitor vertical de 27″ y uno horizontal de 31,5″](docs/img/mouser.png)
+![Ventana de Mouser en Windows, con un ProArt PA279CDV en vertical y un ROG XG32UCWMG en horizontal](docs/img/mouser.png)
 
-<div align="center"><sub>Captura hecha en Wine: ahí la letra es otra y los monitores no tienen nombre. En Windows aparece el modelo de cada uno.</sub></div>
+<div align="center"><sub>En Windows, con un ProArt y un ROG que se venden como de 27″ y 32″. Mouser usa lo que mide el panel de verdad.</sub></div>
 
 ## La regla
 

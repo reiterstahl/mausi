@@ -31,9 +31,9 @@ It happens because **Windows arranges monitors in pixels, and a pixel is not the
 
 Mouser arranges them in millimeters, the way they sit on your desk.
 
-![Mouser's window with a 27″ portrait monitor and a 31.5″ landscape one](docs/img/mouser.png)
+![Mouser's window on Windows, with a ProArt PA279CDV in portrait and a ROG XG32UCWMG in landscape](docs/img/mouser.png)
 
-<div align="center"><sub>Captured under Wine, where the font is different and monitors have no name. On Windows you see each one's model.</sub></div>
+<div align="center"><sub>On Windows, with a ProArt and a ROG sold as 27″ and 32″. Mouser goes by the real size of the panel.</sub></div>
 
 ## The rule
 
