@@ -83,10 +83,7 @@ pub fn leer_config() -> Config {
 pub fn guardar_config(c: &Config) -> io::Result<()> {
     let destino = archivo()?;
     std::fs::create_dir_all(destino.parent().expect("tiene carpeta"))?;
-    // Se escribe aparte y se reemplaza: un corte de luz no deja el archivo por la mitad.
-    let nuevo = destino.with_extension("nuevo");
-    std::fs::write(&nuevo, c.escribir())?;
-    std::fs::rename(nuevo, destino)
+    c.guardar(&destino)
 }
 
 const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
