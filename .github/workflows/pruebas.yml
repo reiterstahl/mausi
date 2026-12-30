@@ -52,6 +52,9 @@ jobs:
       - name: Usarlo como una persona
         env:
           ESCENAS: ${{ matrix.escenas }}
+          # El Docker de GitHub no deja usar socketcall, y el Wine de 32 bits no arranca sin eso.
+          OPCIONES_DOCKER: --security-opt seccomp=unconfined
+          LIMITE: 300
         run: |
           mkdir -p target/compilar/x86_64-pc-windows-gnu/release/examples
           mv dist/probar.exe target/compilar/x86_64-pc-windows-gnu/release/examples/
@@ -82,14 +85,6 @@ jobs:
       - name: Usarlo en Windows
         shell: powershell
         run: tools/probar-windows.ps1 -Exe dist/mouser.exe
-      - name: TEMPORAL, comparar con las anteriores
-        if: always()
-        shell: powershell
-        run: |
-          foreach ($v in '0.2.1', '0.3.0') {
-            mkdir $v | Out-Null; curl.exe -sL -o $v/mouser.exe https://github.com/reiterstahl/mouser/releases/download/v$v/mouser.exe
-            powershell -File tools/probar-windows.ps1 -Exe $v/mouser.exe -SoloMedir
-          }
       - name: Guardar la captura
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

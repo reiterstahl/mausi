@@ -17,7 +17,8 @@ trap 'rm -rf "$exe"' EXIT
 cp dist/mouser.exe target/compilar/x86_64-pc-windows-gnu/release/examples/probar.exe "$exe/" || exit 1
 tareas=()
 for e in "${escenas[@]}"; do
-  timeout -k 5 150 docker run --rm --init --memory=1500m --cpus=2 -v "$exe:/exe:ro" -v "$salida:/salida" \
+  # shellcheck disable=SC2086
+  timeout -k 5 "${LIMITE:-150}" docker run --rm --init --memory=1500m --cpus=2 ${OPCIONES_DOCKER:-} -v "$exe:/exe:ro" -v "$salida:/salida" \
     -v "$PWD/tools:/tools:ro" mouser-probar bash -c '
       . /tools/escenas.sh && preparar && "$1" && chown -R "$2" /salida && echo LISTO
     ' mouser "$e" "$(id -u):$(id -g)" \

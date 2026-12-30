@@ -1,6 +1,6 @@
 # Usa Mouser en un Windows real y mide cuánta memoria ocupa después de cada cosa. Con un solo monitor alcanza.
-# Cierra el Mouser que esté abierto y cambia su configuración: es para una máquina de pruebas.
-param([Parameter(Mandatory)][string]$Exe, [switch]$SoloMedir, [int]$TopeMB = 12)
+# Cierra el Mouser que esté abierto y BORRA su configuración: es para una máquina de pruebas.
+param([Parameter(Mandatory)][string]$Exe, [int]$TopeMB = 6)
 $ErrorActionPreference = 'Stop'
 Add-Type -ReferencedAssemblies System.Drawing @'
 using System; using System.Drawing; using System.Runtime.InteropServices;
@@ -18,7 +18,7 @@ public static class V {
   public static void Mandar(uint m, int l) { PostMessageW(H, m, IntPtr.Zero, (IntPtr)l); }
   public static void Teclas(params byte[] t) {
     foreach (var v in t) keybd_event(v, 0, 0, IntPtr.Zero);
-    Array.Reverse(t); foreach (var v in t) keybd_event(v, 0, 2, IntPtr.Zero);
+    for (int i = t.Length - 1; i >= 0; i--) keybd_event(t[i], 0, 2, IntPtr.Zero);
   }
   public static void Foto(string f) {
     R r; GetWindowRect(H, out r);
@@ -34,7 +34,7 @@ function Esperar([scriptblock]$que, [int]$segundos = 8) {
   $false
 }
 function Bien([string]$que, [bool]$si) {
-  if ($si) { Write-Host "OK    $que" } elseif ($SoloMedir) { Write-Host "--    $que" } else { Write-Host "FALLA $que"; $script:fallas++ }
+  if ($si) { Write-Host "OK    $que" } else { Write-Host "FALLA $que"; $script:fallas++ }
 }
 function Memoria([string]$cuando) {
   Start-Sleep -Milliseconds 1500
@@ -47,6 +47,7 @@ $MOSTRAR = 0x8002; $BANDEJA = 0x8001; $CERRAR = 0x10; $CLIC_DERECHO = 0x205
 $ATAJO = [byte[]](0x11, 0x12, 0x10, 0x4D)
 
 Get-Process mouser -ErrorAction SilentlyContinue | Stop-Process -Force
+Remove-Item $ini -ErrorAction SilentlyContinue
 $Exe = (Resolve-Path $Exe).Path
 Write-Host "== $Exe, $((Get-Item $Exe).VersionInfo.FileVersion)"
 Start-Process $Exe '--segundo-plano'
