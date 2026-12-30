@@ -30,7 +30,12 @@ function Dejar04([bool]$conElOtro) {
   Set-ItemProperty $run Mouser "`"$Viejo`" --segundo-plano"
   if ($conElOtro) { Set-Content "$ajena\config.json" '{}' }
 }
-function Instalar { (Start-Process $Instalador '/S' -Wait -PassThru).ExitCode }
+# Con -Wait esperaría también al Mouser que el instalador vuelve a abrir.
+function Correr([string]$que) {
+  $p = Start-Process $que '/S' -PassThru; $null = $p.Handle
+  if ($p.WaitForExit(30000)) { $p.ExitCode } else { 'no termina' }
+}
+function Instalar { Correr $Instalador }
 if (-not (Test-Path $run)) { $null = New-Item $run }
 $Suelto = (Resolve-Path $Suelto).Path; $Viejo = (Resolve-Path $Viejo).Path
 $version = (Get-Item $Suelto).VersionInfo.FileVersion
@@ -68,7 +73,7 @@ Bien 'el inicio del otro sigue igual' ((Inicio 'Mouser') -eq $delOtro)
 
 Write-Host '== desinstalar, con Mouser abierto'
 Start-Process $exe '--segundo-plano'; $null = Esperar { Solo $exe }; Start-Sleep 1
-Start-Process "$carpeta\Desinstalar.exe" '/S' -Wait
+$null = Correr "$carpeta\Desinstalar.exe"
 Bien 'lo cierra y borra su carpeta' (Esperar { (Abiertos).Count -eq 0 -and -not (Test-Path $carpeta) } 15)
 Bien 'no queda en Windows' (-not (Test-Path $ficha) -and -not (Test-Path $enlace) -and -not (Inicio 'Centeran.Mouser'))
 Bien 'ni su configuracion' (-not (Test-Path $propia))
