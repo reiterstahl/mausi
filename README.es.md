@@ -76,11 +76,11 @@ Medido en una PC con Windows 11, una GeForce RTX 4070 Ti SUPER y dos monitores 4
 
 | | Memoria privada | Procesador |
 |---|---:|---:|
-| **En segundo plano, mouse quieto** | **3,5 MB** | **0 %** |
-| En segundo plano, moviendo el mouse sin parar | 3,5 MB | 0,1 % |
+| **En segundo plano, mouse quieto** | **5,4 MB** | **0 %** |
+| En segundo plano, moviendo el mouse sin parar | 5,4 MB | 0,1 % |
 | Con la ventana abierta | 66 MB | |
 
-Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al cerrarla, Mouser sigue en un proceso nuevo que no lo carga, y vuelve a los 3,5 MB. El anterior no se va hasta que el nuevo confirma que ya está trabajando.
+Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al cerrarla, Mouser sigue en un proceso nuevo que no lo carga, y vuelve a los 5,4 MB. El anterior no se va hasta que el nuevo confirma que ya está trabajando.
 
 ## Estado
 

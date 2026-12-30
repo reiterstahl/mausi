@@ -76,11 +76,11 @@ Measured on a Windows 11 PC with a GeForce RTX 4070 Ti SUPER and two 4K monitors
 
 | | Private memory | Processor |
 |---|---:|---:|
-| **In the background, mouse still** | **3.5 MB** | **0%** |
-| In the background, mouse moving nonstop | 3.5 MB | 0.1% |
+| **In the background, mouse still** | **5.4 MB** | **0%** |
+| In the background, mouse moving nonstop | 5.4 MB | 0.1% |
 | With the window open | 66 MB | |
 
-Nearly all of what the window takes is the graphics card's driver. When you close it, Mouser carries on in a new process that doesn't load the driver, and goes back to 3.5 MB. The old one doesn't leave until the new one confirms it is working.
+Nearly all of what the window takes is the graphics card's driver. When you close it, Mouser carries on in a new process that doesn't load the driver, and goes back to 5.4 MB. The old one doesn't leave until the new one confirms it is working.
 
 ## Status
 
