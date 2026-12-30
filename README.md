@@ -18,7 +18,7 @@ A tiny Windows app with one obsession: your cursor moves from one monitor to the
 
 Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and **[Pidi](https://github.com/reiterstahl/pidi)**, the PDF reader.
 
-**[⬇ Download Mouser 0.3.0 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.3.0/mouser.exe)**
+**[⬇ Download Mouser 0.4.0 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.4.0/mouser.exe)**
 
 [All versions](https://github.com/reiterstahl/mouser/releases)
 
@@ -84,7 +84,7 @@ Nearly all of what the window takes is the graphics card's driver. When you clos
 
 ## Status
 
-**Version 0.3.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
+**Version 0.4.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
 
 For now:
 
@@ -131,10 +131,15 @@ To remove it, uncheck "Start with Windows", exit from the icon, and delete `mous
 - **It doesn't watch the keyboard**, except for the keys you press in its own window. For the pause shortcut, Windows is the one that tells it.
 - It makes no connections, not even to look for new versions.
 - It doesn't ask for administrator rights.
+- **You can check where it comes from:** GitHub builds the `.exe` from this code and keeps a public record, and the same code always gives the same file. [How to check](SECURITY.md#checking-a-download).
 - The libraries it draws with are loaded only from the Windows folder, not from wherever you keep Mouser.
 - All it writes is `%APPDATA%\Mouser\mouser.ini`, a text file you can read, and the startup entry if you turn it on.
 
+Found a security problem? [Tell us in private](SECURITY.md).
+
 ## How we test it
+
+Every change goes through [these tests on GitHub](https://github.com/reiterstahl/mouser/actions/workflows/pruebas.yml), under Wine and on real Windows.
 
 The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ one in landscape. It moves the mouse between them at 25 heights, both ways, and measures where it comes out:
 
@@ -145,6 +150,7 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 
 | Test | What it checks | Result |
 |---|---|---|
+| Sizes | The size it works out for two ASUS monitors, against the maker's own figures | Matches, within 0.3% |
 | Calculations | Crossing in all four directions, corners, sudden movements, three monitors, wrongly reported sizes, a damaged settings file | Pass |
 | Random desks | 3,000 of them, with two to five screens of different sizes: it always crosses straight, never jumps a gap, and no screen is out of reach | Pass |
 | Deliberate failures | Windows refuses the hook or removes it without notice, settings can't be saved, the replacement process doesn't start | Recovers, under Wine |
@@ -179,7 +185,7 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | `src/idioma.rs` | Every text, in Spanish and in English |
 | `src/ventana.rs`, `src/vistas.rs`, `src/pintura.rs` | Window, guide line and tray icon |
 | `src/marca.rs`, `arte` | Logo and animation |
-| `examples/probar.rs` | Moves the mouse and measures where it comes out |
+| `examples/probar.rs` | Moves the mouse and measures where it comes out, with its own math rather than Mouser's |
 | `tools` | Building, testing, icons and the drawing above |
 
 The code and its comments are written in Spanish.

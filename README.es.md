@@ -18,7 +18,7 @@ Una app mínima para Windows con una sola obsesión: que el cursor pase de un mo
 
 De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imágenes, y **[Pidi](https://github.com/reiterstahl/pidi)**, el lector de PDF.
 
-**[⬇ Descargar Mouser 0.3.0 para Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.3.0/mouser.exe)**
+**[⬇ Descargar Mouser 0.4.0 para Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.4.0/mouser.exe)**
 
 [Todas las versiones](https://github.com/reiterstahl/mouser/releases)
 
@@ -84,7 +84,7 @@ Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al c
 
 ## Estado
 
-**Versión 0.3.0**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
+**Versión 0.4.0**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
 
 Por ahora:
 
@@ -131,10 +131,15 @@ Para sacarlo, desmarcá «Iniciar con Windows», salí desde el icono y borrá `
 - **No mira el teclado**, salvo las teclas que apretás en su propia ventana. Para el atajo de pausa, es Windows quien le avisa.
 - No hace ninguna conexión, tampoco para buscar versiones nuevas.
 - No pide permisos de administrador.
+- **Se puede comprobar de dónde sale:** GitHub compila el `.exe` desde este código y deja constancia pública, y el mismo código da siempre el mismo archivo. [Cómo comprobarlo](SECURITY.md#comprobar-una-descarga).
 - Las bibliotecas para dibujar las carga solo desde la carpeta de Windows, no desde la carpeta donde lo pongas.
 - Lo único que escribe es `%APPDATA%\Mouser\mouser.ini`, un texto que podés leer, y el inicio con Windows si lo activás.
 
+¿Encontraste un problema de seguridad? [Avisanos en privado](SECURITY.md#seguridad).
+
 ## Cómo lo probamos
+
+Cada cambio pasa por [estas pruebas en GitHub](https://github.com/reiterstahl/mouser/actions/workflows/pruebas.yml), en Wine y en un Windows real.
 
 La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,5″ en horizontal. Mueve el mouse de uno a otro en 25 alturas, ida y vuelta, y mide dónde aparece:
 
@@ -145,6 +150,7 @@ La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,
 
 | Prueba | Qué comprueba | Resultado |
 |---|---|---|
+| Medidas | El tamaño que calcula para dos monitores ASUS, contra el que publica el fabricante | Coincide, con menos de 0,3 % de diferencia |
 | Cálculo | Cruces hacia los cuatro lados, esquinas, movimientos bruscos, tres monitores, tamaños mal informados, configuración dañada | Pasa |
 | Escritorios al azar | 3.000, de dos a cinco pantallas de tamaños distintos: siempre cruza derecho, no salta huecos y ninguna pantalla queda inalcanzable | Pasa |
 | Fallas a propósito | Windows rechaza el enganche o lo quita sin avisar, no se puede guardar, el relevo no arranca | Se recupera, en Wine |
@@ -179,7 +185,7 @@ La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,
 | `src/idioma.rs` | Todos los textos, en español y en inglés |
 | `src/ventana.rs`, `src/vistas.rs`, `src/pintura.rs` | Ventana, línea guía e icono junto al reloj |
 | `src/marca.rs`, `arte` | Logo y animación |
-| `examples/probar.rs` | Mueve el mouse y mide dónde aparece |
+| `examples/probar.rs` | Mueve el mouse y mide dónde aparece, con sus propias cuentas y no con las de Mouser |
 | `tools` | Compilación, pruebas, iconos y el dibujo de arriba |
 
 El código y sus comentarios están en español.

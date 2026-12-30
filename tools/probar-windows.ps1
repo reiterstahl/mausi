@@ -70,6 +70,9 @@ foreach ($i in 1..3) {
   if ($i -eq 1) { [V]::Foto("$PWD\ventana.png") }
   [V]::Mandar($CERRAR, 0)
   Bien "al cerrarla lo releva otro ($i)" (Esperar { $p = [V]::Proceso(); $p -ne 0 -and $p -ne $antes -and @(Get-Process mouser).Count -eq 1 })
+  # El viejo lo suelta y el nuevo lo toma.
+  [V]::Teclas($ATAJO); Bien "el nuevo tiene el atajo: pausa ($i)" (Esperar { Select-String 'pausado = si' $ini -Quiet } 4)
+  [V]::Teclas($ATAJO); Bien "y reactiva ($i)" (Esperar { Select-String 'pausado = no' $ini -Quiet } 4)
   $m = Memoria "ventana cerrada ($i)"; Bien "ocupa menos de $TopeMB MB" ($m -lt $TopeMB)
 }
 [V]::Mandar($BANDEJA, $CLIC_DERECHO); Start-Sleep 1

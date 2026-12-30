@@ -2,10 +2,14 @@
 export DISPLAY=:9
 APP="$HOME/.wine/drive_c/users/root/AppData/Roaming/Mouser/mouser.ini"
 probar() { timeout 30 wine probar.exe "$@" >/tmp/p.txt 2>&1; local r=$?; tail -1 /tmp/p.txt; return $r; }
-espera() { # espera a que se cumpla algo, hasta 5 s
-  for _ in $(seq 50); do eval "$1" 2>/dev/null && return 0; sleep .1; done; return 1; }
+espera() { # espera a que se cumpla algo, hasta 15 s: las máquinas de GitHub son lentas
+  for _ in $(seq 150); do eval "$1" 2>/dev/null && return 0; sleep .1; done; return 1; }
 bien() { if eval "$2"; then echo "✔ $1"; else echo "FALLA $1"; [[ -f $APP ]] && cat "$APP"; cat /tmp/p.txt 2>/dev/null | tail -5; fi; }
 visible() { [[ -n $(xdotool search --onlyvisible --name "$1" 2>/dev/null) ]]; }
+# Le da el teclado a una ventana. Si se lo queda el gestor de ventanas de Linux, Wine no ve las teclas.
+delante() { timeout 5 xdotool search --onlyvisible --name "$1" windowfocus --sync; sleep .3; }
+cerrar() { delante '^Mouser$'; xdotool key Escape; }
+atajo() { delante Notepad; xdotool key ctrl+alt+shift+m; } # con otro programa al frente
 foto() { import -window "${2:-$W}" "/salida/$1.png"; }
 # Dos veces: Mouser corrige el salto si el cursor venía del otro monitor.
 ir() { xdotool mousemove --window "$W" "$1" "$2"; sleep .1; xdotool mousemove --window "$W" $(($1 + 1)) "$2"; sleep .1; }
@@ -97,7 +101,7 @@ aspecto() {
 idiomas() {
   # Este Wine está en inglés, así que arranca en inglés.
   foto en; clic 690 46; clic 800 46; sleep .2; foto en-pausa; clic 690 46
-  clic 140 584; espera "visible '^Mouser, guide line'"; bien "la guía, en inglés" "visible '^Mouser, guide line'"
+  clic 140 584; bien "la guía, en inglés" "espera \"visible '^Mouser, guide line'\""
   # Dibujada en los dos monitores, no solo abierta.
   tinta() { [[ $(import -window root -crop "1x1+$1" -depth 8 txt:- | grep -c 16181D) == 1 ]]; }
   local t0=$EPOCHREALTIME; bien "se dibuja en las dos pantallas" "espera 'tinta 40+3700 && tinta 5900+3300'"
@@ -131,10 +135,15 @@ sesion() {
 
 proceso() { grep -lsa '[\]mouser[.]exe' /proc/[0-9]*/cmdline | cut -d/ -f3 | sort | tr '\n' ' '; }
 
+# Espera a que otro proceso, y uno solo, ocupe el lugar del que había. Recién entonces tiene el atajo.
+relevado() {
+  espera "[[ -n \$(proceso) && \$(proceso) != '$1' && \$(proceso | wc -w) == 1 ]]"; local r=$?; sleep .5; return $r
+}
+
 relevo() {
   local antes viejo nuevo; antes=$(cat "$APP")
   for v in 1 2 3; do
-    viejo=$(proceso); xdotool key Escape
+    viejo=$(proceso); cerrar
     espera "! visible '^Mouser\$'"; sleep 1.5; nuevo=$(proceso)
     echo "de $viejo a $nuevo"
     bien "al cerrar la ventana sigue uno nuevo ($v)" '[[ -n $nuevo && $nuevo != "$viejo" && $(wc -w <<<"$nuevo") == 1 ]]'
@@ -142,42 +151,45 @@ relevo() {
     bien "y vuelve a abrir la ventana ($v)" "espera \"visible '^Mouser\\$'\""; sleep 1
     W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1)
   done
-  foto relevo; xdotool key Escape; sleep 1.5
+  foto relevo; cerrar; sleep 1.5
   bien "con el mismo acomodo y la misma altura" '[[ $antes == "$(cat "$APP")" ]] && probar'
 }
 
 # Todo lo que puede salir mal, a propósito.
 fallas() {
+  wine notepad >/dev/null 2>&1 & espera 'visible Notepad'
   local viejo; viejo=$(proceso)
-  xdotool key ctrl+alt+shift+m; bien "el atajo pausa" "espera 'grep -q \"pausado = si\" \"\$APP\"'"
-  timeout 15 wine probar.exe reabrir; espera "visible '^Mouser\$'"; sleep 1
-  bien "abrirla en medio del relevo la abre en el nuevo" "visible '^Mouser\$' && [[ \$(proceso) != '$viejo' ]]"
-  xdotool key Escape; sleep 1.5; xdotool key ctrl+alt+shift+m
+  atajo; bien "el atajo pausa" "espera 'grep -q \"pausado = si\" \"\$APP\"'"
+  timeout 15 wine probar.exe reabrir
+  bien "abrirla en medio del relevo la abre en el nuevo" "relevado '$viejo' && espera \"visible '^Mouser\\$'\""; sleep 1
+  viejo=$(proceso); cerrar; relevado "$viejo"; atajo
   bien "el atajo reactiva con la ventana cerrada" "espera 'grep -q \"pausado = no\" \"\$APP\"' && probar"
 
   # El que releva no llega a trabajar: sigue el de antes.
   timeout 15 wine mouser.exe; sleep 1; viejo=$(proceso)
   mv mouser.exe bueno.exe; cp "$HOME/.wine/drive_c/windows/system32/hostname.exe" mouser.exe
-  xdotool key Escape; sleep 1
+  cerrar; local desde=$SECONDS; sleep 1
   bien "mientras espera al nuevo, sigue corrigiendo" probar
-  sleep 1; bien "si el nuevo no arranca, sigue el de antes" "[[ \$(proceso) == '$viejo' ]] && probar"
-  mv bueno.exe mouser.exe; xdotool key ctrl+alt+shift+m
-  bien "y recupera el atajo" "espera 'grep -q \"pausado = si\" \"\$APP\"'"; xdotool key ctrl+alt+shift+m; sleep .5
+  # Se rinde a los 5 s, y ahí vuelve a tomar el atajo.
+  while (( SECONDS - desde < 7 )); do sleep .2; done
+  bien "si el nuevo no arranca, sigue el de antes" "[[ \$(proceso) == '$viejo' ]] && probar"
+  mv bueno.exe mouser.exe; atajo
+  bien "y recupera el atajo" "espera 'grep -q \"pausado = si\" \"\$APP\"'"; atajo; sleep .5
 }
 
 rechazo() {
-  xdotool key Escape; sleep 1.5; wineserver -k; sleep .5
+  cerrar; sleep 1.5; wineserver -k; sleep .5
   MOUSER_FALLA=3 abrir; foto rechazado
   bien "rechazado, no corrige" '! probar'; sleep 5
   bien "insiste hasta que Windows lo acepta" probar; foto aceptado
   # El nuevo hereda la falla: Windows lo rechaza, se va solo y sigue el de antes.
   W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1); clic 440 20
-  local viejo; viejo=$(proceso); xdotool key Escape; sleep 6
+  local viejo; viejo=$(proceso); cerrar; sleep 6
   bien "si Windows rechaza al nuevo, sigue el de antes" "[[ \$(proceso) == '$viejo' ]] && probar"
 }
 
 sordo() {
-  xdotool key Escape; sleep 1.5; wineserver -k; sleep .5
+  cerrar; sleep 1.5; wineserver -k; sleep .5
   MOUSER_FALLA=sordo abrir
   bien "sin el gancho, la prueba nota la diferencia" '! probar'
   xdotool mousemove 3000 2000; sleep 11; xdotool mousemove 3010 2000; sleep 11
@@ -187,11 +199,11 @@ sordo() {
 disco() {
   local viejo d; viejo=$(proceso); d=$(dirname "$APP")
   mv "$d" "$d.antes"; touch "$d"
-  clic 560 250; xdotool key Up; sleep .3; foto sin-guardar; xdotool key Escape; sleep 1.5
+  clic 560 250; xdotool key Up; sleep .3; foto sin-guardar; cerrar; sleep 1.5
   bien "sin poder guardar, no se releva y no pierde el cambio" "[[ \$(proceso) == '$viejo' ]]"
   rm "$d"; mv "$d.antes" "$d"
   timeout 15 wine mouser.exe; sleep 1; W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1)
   clic 560 250; local antes; antes=$(cat "$APP"); xdotool key Up; sleep .5
   bien "cuando puede, guarda todo" '[[ $antes != "$(cat "$APP")" ]]'
-  xdotool key Escape; sleep 1.5; bien "y se releva" "[[ \$(proceso) != '$viejo' ]] && probar"
+  cerrar; sleep 1.5; bien "y se releva" "[[ \$(proceso) != '$viejo' ]] && probar"
 }
