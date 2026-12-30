@@ -97,8 +97,8 @@ fn main() {
         "monitores: {:?}",
         rs.iter().map(|r| (r.left, r.top, r.right, r.bottom)).collect::<Vec<_>>()
     );
-    let archivo =
-        std::path::PathBuf::from(std::env::var_os("APPDATA").unwrap()).join("Centeran/Mouser/mouser.ini");
+    let archivo = std::path::PathBuf::from(std::env::var_os("APPDATA").unwrap())
+        .join("Centeran/Mouser/mouser.ini");
     let texto = std::fs::read_to_string(archivo).unwrap_or_default();
     println!("{texto}");
     let saltar = texto.contains("saltar = si");
