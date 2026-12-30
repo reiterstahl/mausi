@@ -99,6 +99,8 @@ For now:
 
 **To remove it,** use Windows Settings, under Apps. If you use the loose file, uncheck "Start with Windows", exit from the icon, and delete `mouser.exe` and the `%APPDATA%\Centeran\Mouser` folder.
 
+**How does it compare to LittleBigMouse,** the best-known program for this? [Here is what each one does, and how much it takes](docs/comparison.md).
+
 **Not to be confused** with [the other Mouser](https://github.com/TomBadash/Mouser), which sets up the buttons on Logitech mice. Since 0.5.0 the two no longer share a folder or startup entry.
 
 ## Controls

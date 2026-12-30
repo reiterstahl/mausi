@@ -99,6 +99,8 @@ Por ahora:
 
 **Para sacarlo,** usá la Configuración de Windows, en Aplicaciones. Si usás el archivo suelto, desmarcá «Iniciar con Windows», salí desde el icono y borrá `mouser.exe` y la carpeta `%APPDATA%\Centeran\Mouser`.
 
+**¿Y LittleBigMouse,** el programa más conocido para esto? [Acá está qué hace cada uno y cuánto pesa](docs/comparacion.md).
+
 **No es** [el otro Mouser](https://github.com/TomBadash/Mouser), que configura los botones de los mouse Logitech. Desde la 0.5.0 ya no comparten carpeta ni inicio con Windows.
 
 ## Controles
