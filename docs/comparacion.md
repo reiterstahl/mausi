@@ -52,7 +52,7 @@ Con el mouse quieto, el procesador que usa cada uno es insignificante.
 | | Mouser 0.5.0 | LittleBigMouse 5.6.0 |
 |---|---|---|
 | Instalador | Opcional, para tu usuario | Para toda la PC, con permisos de administrador |
-| WinGet | En revisión | Sí |
+| WinGet | Todavía no | Sí |
 | Firma digital | No | No |
 | Constancia pública de que el archivo sale del código | Sí | No la encontramos |
 | Conexiones a Internet | Ninguna | Busca versiones nuevas en GitHub. Se puede apagar |

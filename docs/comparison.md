@@ -52,7 +52,7 @@ With the mouse still, the processor time either one uses is negligible.
 | | Mouser 0.5.0 | LittleBigMouse 5.6.0 |
 |---|---|---|
 | Installer | Optional, for your user only | For the whole PC, with administrator rights |
-| WinGet | Under review | Yes |
+| WinGet | Not yet | Yes |
 | Code signing | No | No |
 | Public record that the file comes from the code | Yes | We did not find one |
 | Internet connections | None | Looks for new versions on GitHub. You can turn it off |
