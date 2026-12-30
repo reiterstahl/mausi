@@ -1,4 +1,4 @@
-"""Hace los iconos de Mouser con los trazos de arte/mouser-fondo-oscuro.svg: `python3 tools/iconos.py`.
+"""Hace los iconos de Mouser y la imagen del instalador con los trazos de arte/mouser-fondo-oscuro.svg: `python3 tools/iconos.py`.
 
 De 32 píxeles para arriba, la «o» con el cursor. En la bandeja, donde no se distinguiría, solo el cursor.
 """
@@ -83,3 +83,8 @@ for nombre, pausa in (("mouser", False), ("pausa", True)):
     muestra.paste(grande, (280, 137), grande)
     (raiz / ".cache/humo").mkdir(parents=True, exist_ok=True)
     muestra.save(raiz / f".cache/humo/iconos-{nombre}.png")
+
+costado = Image.new("RGB", (328, 628), TINTA)
+logo = icono(208, False)
+costado.paste(logo, (60, 210), logo)
+costado.save(raiz / "instalador/costado.bmp")

@@ -79,13 +79,43 @@ pub fn idioma_de_windows() -> Idioma {
     Idioma::de_windows(unsafe { GetUserDefaultUILanguage() })
 }
 
-fn archivo() -> io::Result<PathBuf> {
+fn archivo_en(carpeta: &str) -> io::Result<PathBuf> {
     let base = std::env::var_os("APPDATA").ok_or(io::ErrorKind::NotFound)?;
-    Ok(PathBuf::from(base).join("Mouser").join("mouser.ini"))
+    Ok(PathBuf::from(base).join(carpeta).join("mouser.ini"))
+}
+
+fn archivo() -> io::Result<PathBuf> {
+    archivo_en("Centeran\\Mouser")
+}
+
+/// Donde estaba hasta la 0.4. Otro programa que también se llama Mouser usa esa misma carpeta.
+fn archivo_viejo() -> io::Result<PathBuf> {
+    archivo_en("Mouser")
+}
+
+/// Trae lo que dejó la 0.4 o anterior, sin tocar nada del otro Mouser: el acomodo y el inicio con Windows.
+pub fn mudarse() {
+    if let (Ok(nuevo), Ok(viejo)) = (archivo(), archivo_viejo())
+        && !nuevo.exists()
+        && viejo.exists()
+    {
+        let (a, de) = (nuevo.parent().expect("tiene carpeta"), viejo.parent());
+        if std::fs::create_dir_all(a).and_then(|_| std::fs::rename(&viejo, &nuevo)).is_ok() {
+            // Solo se va si quedó vacía.
+            _ = std::fs::remove_dir(de.expect("tiene carpeta"));
+        }
+    }
+    // El otro Mouser se anota con el mismo nombre, pero sin este parámetro.
+    if inicio(NOMBRE_VIEJO).is_some_and(|orden| orden.ends_with(EN_SEGUNDO_PLANO))
+        && iniciar_con_windows(true).is_ok()
+    {
+        _ = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, NOMBRE_VIEJO) };
+    }
 }
 
 pub fn leer_config() -> Config {
-    let texto = archivo().and_then(std::fs::read).unwrap_or_default();
+    let leer = |a: io::Result<PathBuf>| a.and_then(std::fs::read);
+    let texto = leer(archivo()).or_else(|_| leer(archivo_viejo())).unwrap_or_default();
     Config::leer(&String::from_utf8_lossy(&texto))
 }
 
@@ -96,13 +126,27 @@ pub fn guardar_config(c: &Config) -> io::Result<()> {
 }
 
 const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-const NOMBRE: PCWSTR = w!("Mouser");
+const NOMBRE: PCWSTR = w!("Centeran.Mouser");
+const NOMBRE_VIEJO: PCWSTR = w!("Mouser");
+const EN_SEGUNDO_PLANO: &str = "\" --segundo-plano";
+
+/// La orden anotada para iniciar con Windows.
+fn inicio(nombre: PCWSTR) -> Option<String> {
+    let mut texto = vec![0u16; 1024];
+    let mut bytes = (texto.len() * 2) as u32;
+    let destino = Some(texto.as_mut_ptr().cast());
+    let r = unsafe {
+        RegGetValueW(HKEY_CURRENT_USER, RUN, nombre, RRF_RT_REG_SZ, None, destino, Some(&mut bytes))
+    };
+    let largo = (bytes as usize / 2).saturating_sub(1);
+    r.is_ok().then(|| String::from_utf16_lossy(&texto[..largo]))
+}
 
 fn orden_de_inicio() -> Option<HSTRING> {
     let exe = std::env::current_exe().ok()?;
     let mut orden = std::ffi::OsString::from("\"");
     orden.push(exe);
-    orden.push("\" --segundo-plano");
+    orden.push(EN_SEGUNDO_PLANO);
     Some(HSTRING::from(orden))
 }
 

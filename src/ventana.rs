@@ -340,6 +340,7 @@ pub fn ejecutar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) {
             }
             return;
         }
+        sistema::mudarse();
         if let Err(e) = arrancar(segundo_plano, relevo, prueba) {
             let t = HSTRING::from(format!(
                 "{} {}",

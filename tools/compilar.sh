@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prueba el núcleo, revisa el código y deja dist/mouser.exe con sus licencias. Las tres tareas corren a la vez, cada una
+# Prueba el núcleo, revisa el código y deja en dist mouser.exe, su instalador y las licencias. Las tres tareas corren a la vez, cada una
 # con su carpeta y su tope de memoria.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -23,4 +23,10 @@ for nombre in "${!tareas[@]}"; do
   else echo "✘ $nombre"; tail -n "${LINEAS:-60}" "$registro/$nombre"; fallo=1; fi
 done
 [[ $fallo == 0 ]] || exit 1
-cp "target/compilar/$W/release/mouser.exe" dist/ && ls -l dist/
+rm -f dist/Instalar-Mouser-*.exe
+cp "target/compilar/$W/release/mouser.exe" dist/ || exit 1
+# Con una fecha fija, y no la de hoy, el instalador también sale siempre igual.
+docker run --rm --memory=1g --cpus=2 --user "$(id -u):$(id -g)" -e SOURCE_DATE_EPOCH=1798588800 \
+  -v "$PWD:/src" mouser-compilar makensis -V2 -WX \
+  -DVERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" instalador/mouser.nsi || exit 1
+ls -l dist/

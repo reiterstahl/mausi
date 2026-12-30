@@ -26,7 +26,7 @@ public static class V {
   }
 }
 '@
-$ini = "$env:APPDATA\Mouser\mouser.ini"
+$ini = "$env:APPDATA\Centeran\Mouser\mouser.ini"
 $fallas = 0
 function Esperar([scriptblock]$que, [int]$segundos = 8) {
   $t = [Diagnostics.Stopwatch]::StartNew()

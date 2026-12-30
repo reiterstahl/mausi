@@ -1,6 +1,6 @@
 # Lo que se prueba, dentro del contenedor. Cada escena usa Mouser como una persona.
 export DISPLAY=:9
-APP="$HOME/.wine/drive_c/users/root/AppData/Roaming/Mouser/mouser.ini"
+APP="$HOME/.wine/drive_c/users/root/AppData/Roaming/Centeran/Mouser/mouser.ini"
 probar() { timeout 30 wine probar.exe "$@" >/tmp/p.txt 2>&1; local r=$?; tail -1 /tmp/p.txt; return $r; }
 espera() { # espera a que se cumpla algo, hasta 15 s: las máquinas de GitHub son lentas
   for _ in $(seq 150); do eval "$1" 2>/dev/null && return 0; sleep .1; done; return 1; }
