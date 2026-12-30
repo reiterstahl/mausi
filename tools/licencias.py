@@ -30,7 +30,7 @@ for p in paquetes:
     crate, version = nombre.split(" ")[:2]
     partes.append(f"  {crate} {version[1:]}  ({licencia})")
     carpeta = registro / f"{crate}-{version[1:]}"
-    archivos = [a for a in carpeta.iterdir()
+    archivos = [a for a in sorted(carpeta.iterdir())
                 if a.is_file() and a.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "UNLICENSE"))]
     if not archivos and "MIT" not in licencia:
         sys.exit(f"{crate}: sin archivo de licencia")
