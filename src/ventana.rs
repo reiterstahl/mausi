@@ -818,6 +818,8 @@ unsafe fn menu(hwnd: HWND) {
             _ = AppendMenuW(menu, MF_POPUP, idiomas.0 as usize, &HSTRING::from(t.idioma));
         }
         _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
+        let version = HSTRING::from(concat!("Mouser ", env!("CARGO_PKG_VERSION")));
+        _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, &version);
         renglon(menu, M_SALIR, t.salir, false);
         _ = SetMenuDefaultItem(menu, M_ABRIR as u32, 0);
         let mut p = POINT::default();

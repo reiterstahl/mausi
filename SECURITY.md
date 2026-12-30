@@ -10,13 +10,13 @@ Mouser sees mouse movements in order to correct them. It doesn't store them, nev
 
 ## Checking a download
 
-GitHub builds the published `mouser.exe` from this repository and keeps a public record of it. To check Mouser 0.4.0 or later, use an up-to-date [GitHub CLI](https://cli.github.com):
+GitHub builds the published `mouser.exe` and its installer from this repository and keeps a public record of it. To check Mouser 0.4.0 or later, use an up-to-date [GitHub CLI](https://cli.github.com):
 
 ```
 gh attestation verify mouser.exe --repo reiterstahl/mouser
 ```
 
-You can also build it yourself: the same code always gives the same file. `tools/compilar.sh` leaves it in `dist`, and its SHA-256 should match the one on the release page.
+The installer is checked the same way, with its own file name. You can also build both yourself: the same code always gives the same files. `tools/compilar.sh` leaves them in `dist`, and their SHA-256 should match the ones on the release page.
 
 ---
 
@@ -30,10 +30,10 @@ Mouser ve los movimientos del mouse para corregirlos. No los guarda, nunca se co
 
 ### Comprobar una descarga
 
-GitHub compila el `mouser.exe` publicado desde este repositorio y deja constancia pública. Para comprobar Mouser 0.4.0 o posterior, usá la [herramienta de GitHub](https://cli.github.com) actualizada:
+GitHub compila el `mouser.exe` publicado y su instalador desde este repositorio y deja constancia pública. Para comprobar Mouser 0.4.0 o posterior, usá la [herramienta de GitHub](https://cli.github.com) actualizada:
 
 ```
 gh attestation verify mouser.exe --repo reiterstahl/mouser
 ```
 
-También podés compilarlo vos: el mismo código da siempre el mismo archivo. `tools/compilar.sh` lo deja en `dist`, y su SHA-256 tiene que coincidir con el de la página de la versión.
+El instalador se comprueba igual, con su nombre de archivo. También podés compilar los dos vos: el mismo código da siempre los mismos archivos. `tools/compilar.sh` los deja en `dist`, y su SHA-256 tiene que coincidir con el de la página de la versión.

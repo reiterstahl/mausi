@@ -18,7 +18,9 @@ A tiny Windows app with one obsession: your cursor moves from one monitor to the
 
 Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and **[Pidi](https://github.com/reiterstahl/pidi)**, the PDF reader.
 
-**[⬇ Download Mouser 0.4.0 for Windows (.exe, 530 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.4.0/mouser.exe)**
+**[⬇ Download Mouser 0.5.0 for Windows (460 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.5.0/Instalar-Mouser-0.5.0.exe)**
+
+Or [just `mouser.exe`](https://github.com/reiterstahl/mouser/releases/download/v0.5.0/mouser.exe), with nothing to install.
 
 [All versions](https://github.com/reiterstahl/mouser/releases)
 
@@ -46,16 +48,18 @@ Mouser arranges them in millimeters, the way they sit on your desk.
 
 **If it doesn't help you cross straight, it stays out.**
 
-- A single file, with no installer, no accounts and nothing to set up beyond your screens.
+- A single file. The installer is optional, there are no accounts, and there is nothing to set up beyond your screens.
 - It sits next to the clock and does nothing until you move the mouse.
 - It never goes online.
 
 ## How to use it
 
-1. **Open `mouser.exe`.** It recognizes your monitors, their resolution and their diagonal. If a diagonal is wrong, correct it.
+1. **Open Mouser.** It recognizes your monitors, their resolution and their diagonal. If a diagonal is wrong, correct it.
 2. **Drag the screens** until they look like your desk.
 3. **Press "Adjust with the guide line".** A line runs across every screen at the height of the mouse. If it breaks between two of them, fix it with <kbd>↑</kbd> and <kbd>↓</kbd> until it runs straight, and save with <kbd>Enter</kbd>.
 4. **Check "Start with Windows"** and forget about it.
+
+The version is next to the logo, and in the menu of the icon next to the clock.
 
 ## Features
 
@@ -84,14 +88,18 @@ Nearly all of what the window takes is the graphics card's driver. When you clos
 
 ## Status
 
-**Version 0.4.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
+**Version 0.5.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
 
 For now:
 
 - **It is not code-signed**, so SmartScreen may show a warning: "More info", then "Run anyway".
 - **With an administrator window in front**, such as Task Manager, the cursor crosses the way it always did: Windows doesn't show the mouse to ordinary programs. Running Mouser as administrator too avoids it.
 
-To remove it, uncheck "Start with Windows", exit from the icon, and delete `mouser.exe` and the `%APPDATA%\Mouser` folder.
+**To update it,** run the new installer: it closes Mouser, replaces it and opens it again. If you use the loose file, exit from the icon and replace it. Your arrangement is kept either way.
+
+**To remove it,** use Windows Settings, under Apps. If you use the loose file, uncheck "Start with Windows", exit from the icon, and delete `mouser.exe` and the `%APPDATA%\Centeran\Mouser` folder.
+
+**Not to be confused** with [the other Mouser](https://github.com/TomBadash/Mouser), which sets up the buttons on Logitech mice. Since 0.5.0 the two no longer share a folder or startup entry.
 
 ## Controls
 
@@ -133,7 +141,7 @@ To remove it, uncheck "Start with Windows", exit from the icon, and delete `mous
 - It doesn't ask for administrator rights.
 - **You can check where it comes from:** GitHub builds the `.exe` from this code and keeps a public record, and the same code always gives the same file. [How to check](SECURITY.md#checking-a-download).
 - The libraries it draws with are loaded only from the Windows folder, not from wherever you keep Mouser.
-- All it writes is `%APPDATA%\Mouser\mouser.ini`, a text file you can read, and the startup entry if you turn it on.
+- All it writes is `%APPDATA%\Centeran\Mouser\mouser.ini`, a text file you can read, and the startup entry if you turn it on. The installer adds the program's folder, its Start menu shortcut and its entry in Apps, and removes them all when you uninstall.
 
 Found a security problem? [Tell us in private](SECURITY.md).
 
@@ -161,6 +169,7 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | Unplugged monitor | When it comes back, so does its arrangement | Pass under Wine |
 | Like a person | Types diagonals, drags screens, uses the guide line, saves and cancels, hides the window and opens it again | Pass under Wine |
 | Closing and reopening the window | A single Mouser stays in the background, with the same arrangement | Pass under Wine and on Windows |
+| Installer | Installs over 0.4.0, updates with Mouser open, uninstalls without leaving anything behind, and doesn't touch the other Mouser | Pass on Windows |
 | Real Windows | The 50 crossings between two 4K monitors, 27″ and 31.5″ | Pass. Worst difference: 0.09 mm |
 
 ## Technology
@@ -186,6 +195,7 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | `src/ventana.rs`, `src/vistas.rs`, `src/pintura.rs` | Window, guide line and tray icon |
 | `src/marca.rs`, `arte` | Logo and animation |
 | `examples/probar.rs` | Moves the mouse and measures where it comes out, with its own math rather than Mouser's |
+| `instalador` | The installer, made with NSIS |
 | `tools` | Building, testing, icons and the drawing above |
 
 The code and its comments are written in Spanish.
@@ -195,7 +205,7 @@ The code and its comments are written in Spanish.
 You only need Linux and Docker:
 
 ```bash
-tools/compilar.sh          # tests, lints and builds; leaves mouser.exe and its licenses in dist/
+tools/compilar.sh          # tests, lints and builds; leaves mouser.exe, its installer and the licenses in dist/
 tools/probar.sh            # uses it under Wine with two virtual monitors; saves screenshots in .cache/humo
 tools/probar.sh cruces     # just one part: cruces, ventana, sistema, aspecto, idiomas, sesion, relevo, fallas, rechazo, sordo or disco
 ```

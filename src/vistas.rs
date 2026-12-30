@@ -116,6 +116,7 @@ fn titulo(tam: f32, color: Color) -> Letra {
 pub fn ventana(p: &Pintor, e: &Estado) {
     let texto = |t: &str, x: f32, y: f32, w: f32, h: f32, l: Letra| p.texto(t, caja(x, y, w, h), l);
     p.logo(24.0, 16.0, 34.0, e.logo);
+    texto(env!("CARGO_PKG_VERSION"), 230.0, 33.0, 80.0, 20.0, letra(13.0, SUAVE));
     let t = e.textos;
     texto(t.lema, 24.0, 61.0, 600.0, 24.0, letra(13.5, SUAVE));
 
