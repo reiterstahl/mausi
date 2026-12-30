@@ -32,7 +32,7 @@ El paquete queda en el artefacto `paquete-para-la-tienda`, y las capturas, en `c
 ## Subirlo la primera vez
 
 1. En Partner Center, reservar el nombre **Mausi**.
-2. En **Product identity**, copiar los tres datos a [identidad.json](../tienda/identidad.json): `Package/Identity/Name` en `nombre`, `Package/Identity/Publisher` en `editor` y `Package/Properties/PublisherDisplayName` en `autor`. No son secretos: van adentro de cualquier paquete. **Hasta que se reserve, `nombre` es una suposición.**
+2. En **Product identity**, copiar los tres datos a [identidad.json](../tienda/identidad.json): `Package/Identity/Name` en `nombre`, `Package/Identity/Publisher` en `editor` y `Package/Properties/PublisherDisplayName` en `autor`. No son secretos: van adentro de cualquier paquete. Ya están: el nombre quedó reservado el 30 de diciembre de 2026.
 3. Correr el trabajo **Tienda** y bajar `paquete-para-la-tienda`.
 4. Llenar la ficha de una vez: en Partner Center, **Export listing**. Con ese CSV y las capturas, `python3 tools/ficha-tienda.py exportado.csv capturas mausi-ficha` arma una carpeta con los textos en [español](../tienda/ficha/es.md) y en [inglés](../tienda/ficha/en.md). Se carga con **Import listings › Import folder**.
 5. Completar el resto del envío con lo de abajo.

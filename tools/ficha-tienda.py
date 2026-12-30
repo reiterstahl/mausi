@@ -1,7 +1,7 @@
 """Llena la ficha de la Microsoft Store con los textos de tienda/ficha y las capturas, lista para «Import folder».
 
 Uso: python3 tools/ficha-tienda.py <CSV de «Export listing»> <carpeta de las capturas> <carpeta que se importa>
-Las capturas son las que deja el trabajo Tienda: es-1-….png a es-4-….png, y lo mismo con en-.
+Las capturas son las que deja el trabajo Tienda: es-1.png a es-4.png, y lo mismo con en-.
 """
 
 import csv
@@ -39,7 +39,7 @@ fichas = {"default": {"AdditionalLicenseTerms": LICENCIA, "StoreLogo300x300": f"
 shutil.copy(FICHA / "icono.png", salida)
 for columna, idioma in IDIOMAS.items():
     fichas[columna] = leer(idioma)
-    fotos = sorted(capturas.glob(f"{idioma}-[1-9]-*.png"))
+    fotos = sorted(capturas.glob(f"{idioma}-[1-9].png"))
     assert len(fotos) == sum(c.startswith("DesktopScreenshotCaption") for c in fichas[columna]), fotos
     for i, f in enumerate(fotos, 1):
         shutil.copy(f, salida)
