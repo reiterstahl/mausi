@@ -29,7 +29,7 @@ const CAMBIO: u32 = WM_APP + 1;
 const VIGILAR: u32 = 10_000;
 const INSISTIR: u32 = 2_000;
 
-/// Si Windows le está mostrando el ratón a Mouser.
+/// Si Windows le está mostrando el ratón a Mausi.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(usize)]
 pub enum Enganche {

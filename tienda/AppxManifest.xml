@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El paquete de la Microsoft Store. Lo que va en @ lo completa tools/tienda.ps1; los textos están en tienda/textos. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="@NOMBRE@" Publisher="@EDITOR@" Version="@VERSION@.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Mausi</DisplayName>
+    <PublisherDisplayName>@AUTOR@</PublisherDisplayName>
+    <Logo>logos\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <!-- Desde acá, un programa puede saber si lo abrió Windows al iniciar la sesión. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="es" />
+  </Resources>
+  <Applications>
+    <Application Id="Mausi" Executable="mausi.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Mausi" Description="ms-resource:Descripcion" BackgroundColor="transparent"
+                          Square150x150Logo="logos\Square150x150Logo.png" Square44x44Logo="logos\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Viene apagado: lo enciende la persona, con «Iniciar con Windows». Si cambia el TaskId, también en
+             src/paquete.rs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="mausi.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="Inicio" Enabled="false" DisplayName="Mausi" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

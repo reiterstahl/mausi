@@ -1,6 +1,6 @@
 [package]
-name = "mouser"
-version = "0.6.0"
+name = "mausi"
+version = "1.0.0"
 edition = "2024"
 license = "GPL-3.0-only"
 publish = false
@@ -12,6 +12,8 @@ path = "src/lib.rs"
 [target.'cfg(windows)'.dependencies]
 windows-numerics = "0.101"
 windows = { version = "0.101", features = [
+    "ApplicationModel",
+    "ApplicationModel_Activation",
     "Win32_Foundation",
     "Win32_Globalization",
     "Win32_Graphics_Direct2D",
@@ -20,6 +22,7 @@ windows = { version = "0.101", features = [
     "Win32_Graphics_Dxgi_Common",
     "Win32_Graphics_Gdi",
     "Win32_Security",
+    "Win32_Storage_Packaging_Appx",
     "Win32_System_LibraryLoader",
     "Win32_System_Registry",
     "Win32_System_RemoteDesktop",

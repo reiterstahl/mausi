@@ -57,5 +57,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           (cd entrega && sha256sum -c SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Mouser ${GITHUB_REF_NAME#v}" \
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Mausi ${GITHUB_REF_NAME#v}" \
             --notes "Falta escribir las novedades." entrega/*.exe entrega/LICENCIAS.txt entrega/SHA256SUMS.txt

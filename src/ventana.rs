@@ -3,7 +3,7 @@
 use crate::gancho::{Enganche, Gancho, Prueba};
 use crate::pintura::{FONDO, Pintor};
 use crate::vistas::{self, ALTO, ANCHO, Escala, Estado, Zona};
-use crate::{monitores, sistema};
+use crate::{monitores, paquete, sistema};
 use nucleo::config::Config;
 use nucleo::geometria::{self, DIAGONAL_MAXIMA, DIAGONAL_MINIMA, Pantalla};
 use nucleo::idioma::{Idioma, Textos};
@@ -21,15 +21,15 @@ use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{BOOL, HSTRING, PCWSTR, Result, w};
 
-const CLASE: PCWSTR = w!("MouserVentana");
-const CLASE_GUIA: PCWSTR = w!("MouserGuia");
+const CLASE: PCWSTR = w!("MausiVentana");
+const CLASE_GUIA: PCWSTR = w!("MausiGuia");
 const ESTILO: WINDOW_STYLE =
     WINDOW_STYLE(WS_OVERLAPPED.0 | WS_CAPTION.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0);
 const BANDEJA: u32 = WM_APP + 1;
 const MOSTRAR: u32 = WM_APP + 2;
 /// Cambió el estado del enganche.
 const ENGANCHE: u32 = WM_APP + 3;
-/// El Mouser nuevo ya está trabajando; `wparam` es su ventana.
+/// El Mausi nuevo ya está trabajando; `wparam` es su ventana.
 const RELEVADO: u32 = WM_APP + 4;
 const WM_MOUSELEAVE: u32 = 0x02A3;
 const SIN_AVISO: usize = 1;
@@ -91,7 +91,7 @@ struct App {
     sin_guardar: bool,
     /// Si Windows aceptó el atajo del teclado.
     atajo: bool,
-    /// El Mouser al que este viene a relevar, hasta avisarle.
+    /// El Mausi al que este viene a relevar, hasta avisarle.
     vengo_de: Option<HWND>,
     /// El proceso que va a relevar a este, y si mientras tanto pidieron abrir la ventana.
     me_releva: Option<(HANDLE, bool)>,
@@ -193,8 +193,9 @@ impl App {
         let r = sistema::iniciar_con_windows(si);
         self.arranque = sistema::inicia_con_windows();
         match r {
-            Ok(()) if si => self.avisar(self.textos().arrancara),
-            Ok(()) => self.avisar(self.textos().no_arrancara),
+            Ok(false) => self.avisar(self.textos().arranque_apagado),
+            Ok(true) if si => self.avisar(self.textos().arrancara),
+            Ok(true) => self.avisar(self.textos().no_arrancara),
             Err(e) => {
                 self.avisar(format!("{} {}", self.textos().sin_cambiar_arranque, e.message()))
             }
@@ -276,7 +277,7 @@ impl App {
             dwInfoFlags: NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME,
             ..Default::default()
         };
-        copiar(&mut d.szInfoTitle, "Mouser");
+        copiar(&mut d.szInfoTitle, "Mausi");
         copiar(&mut d.szInfo, t);
         _ = unsafe { Shell_NotifyIconW(NIM_MODIFY, &d) };
     }
@@ -327,7 +328,7 @@ pub fn ejecutar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) {
     unsafe {
         // Uno solo a la vez: el segundo le pide al primero que muestre la ventana. Un relevo convive
         // un momento con el que lo abrió.
-        let _unico = CreateMutexW(None, false, w!("Local\\MouserUnico"));
+        let _unico = CreateMutexW(None, false, w!("Local\\MausiUnico"));
         if GetLastError() == ERROR_ALREADY_EXISTS && relevo.is_none() {
             if let Ok(h) = FindWindowW(CLASE, None)
                 && !segundo_plano
@@ -340,6 +341,9 @@ pub fn ejecutar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) {
             }
             return;
         }
+        // Mausi se llamó Mouser. Con esto, cualquier Mouser que se abra después cree que ya hay otro y se va: con
+        // los dos, la pausa de uno no frenaría al otro.
+        let _tampoco_mouser = CreateMutexW(None, false, w!("Local\\MouserUnico"));
         sistema::mudarse();
         if let Err(e) = arrancar(segundo_plano, relevo, prueba) {
             let t = HSTRING::from(format!(
@@ -347,7 +351,7 @@ pub fn ejecutar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) {
                 sistema::idioma_de_windows().textos().sin_arrancar,
                 e.message()
             ));
-            MessageBoxW(None, &t, w!("Mouser"), MB_ICONERROR);
+            MessageBoxW(None, &t, w!("Mausi"), MB_ICONERROR);
             return;
         }
         let mut m = MSG::default();
@@ -378,7 +382,7 @@ unsafe fn arrancar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) -
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             CLASE,
-            w!("Mouser"),
+            w!("Mausi"),
             ESTILO,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
@@ -390,11 +394,12 @@ unsafe fn arrancar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) -
             None,
         )?;
         sistema::barra_oscura(hwnd);
-        // Sin esto, el Explorador al reiniciarse no podría avisarle a un Mouser abierto como administrador.
+        // Sin esto, el Explorador al reiniciarse no podría avisarle a un Mausi abierto como administrador.
         _ = ChangeWindowMessageFilterEx(hwnd, bandeja_nueva(), MSGFLT_ALLOW, None);
         _ = WTSRegisterSessionNotification(hwnd, 0);
 
-        let arranque = sistema::inicia_con_windows();
+        // En un paquete, preguntarlo ocupa memoria. Se averigua recién al mostrarlo.
+        let arranque = !paquete::es() && sistema::inicia_con_windows();
         if arranque {
             // Por si movieron el programa de carpeta.
             _ = sistema::iniciar_con_windows(true);
@@ -818,7 +823,7 @@ unsafe fn menu(hwnd: HWND) {
             _ = AppendMenuW(menu, MF_POPUP, idiomas.0 as usize, &HSTRING::from(t.idioma));
         }
         _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-        let version = HSTRING::from(concat!("Mouser ", env!("CARGO_PKG_VERSION")));
+        let version = HSTRING::from(concat!("Mausi ", env!("CARGO_PKG_VERSION")));
         _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, &version);
         renglon(menu, M_SALIR, t.salir, false);
         _ = SetMenuDefaultItem(menu, M_ABRIR as u32, 0);

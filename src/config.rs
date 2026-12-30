@@ -1,4 +1,4 @@
-//! Lo que Mouser recuerda, en un archivo de texto que se puede leer y corregir a mano.
+//! Lo que Mausi recuerda, en un archivo de texto que se puede leer y corregir a mano.
 //!
 //! El acomodo se guarda por conjunto de monitores: la portátil sola, en la oficina y en casa tienen
 //! cada una el suyo, y girar un monitor también cuenta como otro.
@@ -86,7 +86,7 @@ impl Config {
     pub fn escribir(&self) -> String {
         let si = |b: bool| if b { "si" } else { "no" };
         let mut t = format!(
-            "# Mouser. En cada monitor: diagonal en pulgadas, y posicion horizontal y vertical en mm.\n\
+            "# Mausi. En cada monitor: diagonal en pulgadas, y posicion horizontal y vertical en mm.\n\
              # For each monitor: diagonal in inches, then horizontal and vertical position in mm.\n\
              pausado = {}\nsaltar = {}\nidioma = {}\n",
             si(self.pausado),
@@ -202,9 +202,9 @@ mod pruebas {
 
     #[test]
     fn guardar_no_se_traba_con_un_temporal_viejo_ni_deja_el_propio() {
-        let dir = std::env::temp_dir().join(format!("mouser-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("mausi-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
-        let destino = dir.join("mouser.ini");
+        let destino = dir.join("mausi.ini");
         let temporal = destino.with_extension(format!("{}.nuevo", std::process::id()));
         let c = Config { saltar: true, ..Config::default() };
         fs::write(&destino, "anterior").unwrap();

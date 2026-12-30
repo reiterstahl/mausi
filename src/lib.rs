@@ -1,4 +1,4 @@
-//! Lo que Mouser calcula sin depender de Windows.
+//! Lo que Mausi calcula sin depender de Windows.
 
 pub mod config;
 pub mod edid;
