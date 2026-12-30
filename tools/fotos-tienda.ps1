@@ -7,7 +7,7 @@ $null = New-Item $Carpeta -ItemType Directory -Force; $Carpeta = (Resolve-Path $
 $p = Start-Process $Fotos "`"$Carpeta`"" -PassThru -Wait; if ($p.ExitCode) { throw "fotos: $($p.ExitCode)" }
 Add-Type -AssemblyName System.Drawing
 Get-ChildItem $Carpeta -Filter *.bmp | ForEach-Object {
-  $b = New-Object Drawing.Bitmap $_.FullName; $b.Save(($_.FullName -replace 'bmp$', 'png')); $b.Dispose(); Remove-Item $_.FullName }
+  $b = New-Object Drawing.Bitmap $_.FullName; $b.Save(($_.FullName -replace 'bmp$', 'png'), [Drawing.Imaging.ImageFormat]::Png); $b.Dispose(); Remove-Item $_.FullName }
 Copy-Item "$raiz\docs\img\cruce.svg" $Carpeta
 $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 $textos = Get-Content "$raiz\tienda\ficha\titulos.json" -Raw -Encoding utf8 | ConvertFrom-Json

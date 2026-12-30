@@ -12,6 +12,7 @@ public static class T {
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
   [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint a, bool h, uint p);
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetPackageFamilyName(IntPtr p, ref uint n, StringBuilder s);
   struct R { public int a, b, c, d; }
@@ -33,6 +34,7 @@ public static class T {
   }
 }
 '@
+$null = [T]::SetProcessDPIAware()  # si no, con la pantalla a mas de 100 % los clics caen en otro lado
 $fallas = 0
 function Bien([string]$que, [bool]$si) { if ($si) { Write-Host "OK    $que" } else { Write-Host "FALLA $que"; $script:fallas++ } }
 function Esperar([scriptblock]$que, [int]$segundos = 10) {
