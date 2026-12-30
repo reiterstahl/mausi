@@ -67,6 +67,7 @@ ventana() {
   import -window root -resize 25% /salida/guia.png
   xdotool key Escape; bien "Esc la cierra" "espera \"! visible '^Mausi, '\""
   bien "Esc no cambia nada" '[[ $antes == "$(cat "$APP")" ]]'
+  delante '^Mausi$' # recién cerrada la guía, el teclado puede haber quedado en el gestor de ventanas
   clic 140 584; espera "visible '^Mausi, '"; sleep 1
   for _ in 1 2 3; do xdotool key Up; sleep .1; done; xdotool key Return; espera "! visible '^Mausi, '"; sleep .3
   bien "Enter guarda" '[[ $antes != "$(cat "$APP")" ]]'
