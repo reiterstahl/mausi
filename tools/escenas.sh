@@ -2,6 +2,8 @@
 export DISPLAY=:9
 APP="$HOME/.wine/drive_c/users/root/AppData/Roaming/Centeran/Mouser/mouser.ini"
 probar() { timeout 30 wine probar.exe "$@" >/tmp/p.txt 2>&1; local r=$?; tail -1 /tmp/p.txt; return $r; }
+# Midió, y algún cruce salió mal. Si el medidor se corta sale con otro número, y eso no cuenta.
+difiere() { probar; [[ $? == 1 ]]; }
 espera() { # espera a que se cumpla algo, hasta 15 s: las máquinas de GitHub son lentas
   for _ in $(seq 150); do eval "$1" 2>/dev/null && return 0; sleep .1; done; return 1; }
 bien() { if eval "$2"; then echo "✔ $1"; else echo "FALLA $1"; [[ -f $APP ]] && cat "$APP"; cat /tmp/p.txt 2>/dev/null | tail -5; fi; }
@@ -42,7 +44,7 @@ preparar() {
 cruces() {
   bien "activo: misma altura" probar
   clic 800 46; foto pausa
-  bien "en pausa, la prueba nota la diferencia" 'grep -q "pausado = si" "$APP" && ! probar'
+  bien "en pausa, la prueba nota la diferencia" 'grep -q "pausado = si" "$APP" && difiere'
   clic 690 46; clic 505 584
   bien "con salto" 'grep -q "saltar = si" "$APP" && probar'
 }
@@ -72,8 +74,8 @@ ventana() {
 sistema() {
   local clave='HKCU\Software\Microsoft\Windows\CurrentVersion\Run'
   clic 300 584; foto arranque
-  bien "se anota para iniciar con Windows" 'wine reg query "$clave" /v Mouser 2>/dev/null | grep -q -- --segundo-plano'
-  clic 300 584; bien "se borra" '! wine reg query "$clave" /v Mouser >/dev/null 2>&1'
+  bien "se anota para iniciar con Windows" 'wine reg query "$clave" /v Centeran.Mouser 2>/dev/null | grep -q -- --segundo-plano'
+  clic 300 584; bien "se borra" '! wine reg query "$clave" /v Centeran.Mouser >/dev/null 2>&1'
   bien "respeta el cursor encerrado por un juego" 'probar jaula'
   local antes; antes=$(cat "$APP")
   xrandr --output DUMMY1 --off; sleep 2.5; foto uno
@@ -180,7 +182,7 @@ fallas() {
 rechazo() {
   cerrar; sleep 1.5; wineserver -k; sleep .5
   MOUSER_FALLA=3 abrir; foto rechazado
-  bien "rechazado, no corrige" '! probar'; sleep 5
+  bien "rechazado, no corrige" 'difiere'; sleep 5
   bien "insiste hasta que Windows lo acepta" probar; foto aceptado
   # El nuevo hereda la falla: Windows lo rechaza, se va solo y sigue el de antes.
   W=$(xdotool search --onlyvisible --name '^Mouser$' | tail -1); clic 440 20
@@ -191,7 +193,7 @@ rechazo() {
 sordo() {
   cerrar; sleep 1.5; wineserver -k; sleep .5
   MOUSER_FALLA=sordo abrir
-  bien "sin el gancho, la prueba nota la diferencia" '! probar'
+  bien "sin el gancho, la prueba nota la diferencia" 'difiere'
   xdotool mousemove 3000 2000; sleep 11; xdotool mousemove 3010 2000; sleep 11
   bien "se da cuenta solo y se vuelve a enganchar" probar
 }
