@@ -27,7 +27,7 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 
 !define DESINSTALAR "Software\Microsoft\Windows\CurrentVersion\Uninstall\Centeran.Mausi"
-; Mausi se llamó Mouser hasta la 0.5.
+; Mausi se llamó Mouser hasta la 0.6.
 !define DESINSTALAR_MOUSER "Software\Microsoft\Windows\CurrentVersion\Uninstall\Centeran.Mouser"
 !define INICIO "Software\Microsoft\Windows\CurrentVersion\Run"
 !define ORDEN_DE_INICIO '"$INSTDIR\mausi.exe" --segundo-plano'

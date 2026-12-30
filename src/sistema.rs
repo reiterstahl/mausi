@@ -92,7 +92,7 @@ fn archivo() -> io::Result<PathBuf> {
     carpeta("Centeran\\Mausi").map(|c| c.join("mausi.ini"))
 }
 
-/// Mausi se llamó Mouser hasta la 0.5, y hasta la 0.4 usó la misma carpeta que otro programa que también se llama así.
+/// Mausi se llamó Mouser hasta la 0.6, y hasta la 0.4 usó la misma carpeta que otro programa que también se llama así.
 const CARPETAS_VIEJAS: [&str; 2] = ["Centeran\\Mouser", "Mouser"];
 
 fn archivos_viejos() -> impl Iterator<Item = PathBuf> {

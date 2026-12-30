@@ -47,6 +47,7 @@ cruces() {
   bien "en pausa, la prueba nota la diferencia" 'grep -q "pausado = si" "$APP" && difiere'
   clic 690 46; clic 505 584
   bien "con salto" 'grep -q "saltar = si" "$APP" && probar'
+  bien "con salto, la esquina frena y más abajo salta" 'probar esquina'
 }
 
 ventana() {

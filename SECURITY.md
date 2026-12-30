@@ -16,7 +16,7 @@ GitHub builds the published `mausi.exe` and its installer from this repository a
 gh attestation verify mausi.exe --repo reiterstahl/mausi
 ```
 
-The installer is checked the same way, with its own file name. Up to 0.5.0 the program was called Mouser: for 0.4.0 and 0.5.0, use `mouser.exe` and `--repo reiterstahl/mouser`. You can also build both yourself: the same code always gives the same files. `tools/compilar.sh` leaves them in `dist`, and their SHA-256 should match the ones on the release page.
+The installer is checked the same way, with its own file name. Up to 0.6.0 the program was called Mouser: for 0.4.0 to 0.6.0, use `mouser.exe` and `--repo reiterstahl/mouser`. You can also build both yourself: the same code always gives the same files. `tools/compilar.sh` leaves them in `dist`, and their SHA-256 should match the ones on the release page.
 
 ---
 
@@ -36,4 +36,4 @@ GitHub compila el `mausi.exe` publicado y su instalador desde este repositorio y
 gh attestation verify mausi.exe --repo reiterstahl/mausi
 ```
 
-El instalador se comprueba igual, con su nombre de archivo. Hasta la 0.5.0 el programa se llamó Mouser: para la 0.4.0 y la 0.5.0, usá `mouser.exe` y `--repo reiterstahl/mouser`. También podés compilar los dos vos: el mismo código da siempre los mismos archivos. `tools/compilar.sh` los deja en `dist`, y su SHA-256 tiene que coincidir con el de la página de la versión.
+El instalador se comprueba igual, con su nombre de archivo. Hasta la 0.6.0 el programa se llamó Mouser: para las versiones 0.4.0 a 0.6.0, usá `mouser.exe` y `--repo reiterstahl/mouser`. También podés compilar los dos vos: el mismo código da siempre los mismos archivos. `tools/compilar.sh` los deja en `dist`, y su SHA-256 tiene que coincidir con el de la página de la versión.

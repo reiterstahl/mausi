@@ -67,7 +67,7 @@ The version is next to the logo, and in the menu of the icon next to the clock.
 - **Real sizes:** it reads the size each monitor reports, and you can correct it by a tenth of an inch.
 - **Guide line:** line them up by eye, with no ruler or tape measure. The marks every 5 cm also show whether the diagonals are right.
 - **Crosses where Windows won't:** if there is a screen next to it on your desk, you can get there, even if they don't touch at that point in the Windows arrangement.
-- **Edges with no screen beside them:** the cursor stays, even if there is another one farther away. That is handy for grabbing a scroll bar. If you prefer, it can jump to the nearest screen.
+- **Edges with no screen beside them:** the cursor stays, even if there is another one farther away. That is handy for grabbing a scroll bar. If you prefer, it can jump to the nearest screen. Even then it stops at the corners, so you can flick to the close button; a little farther down, it jumps.
 - **Several desks:** it remembers one arrangement for each set of monitors, and another if you rotate one. Plug them in and the right one comes back.
 - **Leaves games alone:** if a game confines or hides the cursor, Mausi stays out of it.
 - **Touch, pen and remote desktop** work as always.
@@ -101,7 +101,7 @@ For now:
 
 **How does it compare to LittleBigMouse,** the best-known program for this? [Here is what each one does, and how much it takes](docs/comparison.md).
 
-**Coming from Mouser?** It's this same program: that was its name up to 0.5.0. The Mausi installer uninstalls Mouser and keeps your arrangement and your startup setting. If you use the loose file, open `mausi.exe` once, and then you can delete `mouser.exe`.
+**Coming from Mouser?** It's this same program: that was its name up to 0.6.0. The Mausi installer uninstalls Mouser and keeps your arrangement and your startup setting. If you use the loose file, open `mausi.exe` once, and then you can delete `mouser.exe`.
 
 [The other Mouser](https://github.com/TomBadash/Mouser), which sets up the buttons on Logitech mice, is a different program. Mausi leaves it alone.
 
@@ -167,13 +167,14 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | Random desks | 3,000 of them, with two to five screens of different sizes: it always crosses straight, never jumps a gap, and no screen is out of reach | Pass |
 | Deliberate failures | Windows refuses the hook or removes it without notice, settings can't be saved, the replacement process doesn't start | Recovers, under Wine |
 | With the button held | The same 50 crossings, as when dragging a window | Pass under Wine |
+| Jumping and corners | Three flicks to the close button of the portrait monitor, then moving down while pushing towards the other | Pass under Wine: it stays on the button, and jumps farther down |
 | Confined cursor | A program confines it to one monitor, as games do, and Mausi respects it | Pass under Wine. Real games still to be tested |
 | Languages | It changes from the menu, is remembered, and the diagonal takes a point or a comma | Pass under Wine |
 | Session | Pausing and resuming very fast, and unlocking with the guide line open | Pass under Wine |
 | Unplugged monitor | When it comes back, so does its arrangement | Pass under Wine |
 | Like a person | Types diagonals, drags screens, uses the guide line, saves and cancels, hides the window and opens it again | Pass under Wine |
 | Closing and reopening the window | A single Mausi stays in the background, with the same arrangement | Pass under Wine and on Windows |
-| Installer | Replaces 0.4.0 and 0.5.0, from when it was called Mouser, updates with Mausi open, uninstalls without leaving anything behind, and doesn't touch the other Mouser | Pass on Windows |
+| Installer | Replaces 0.4.0 and 0.6.0, from when it was called Mouser, updates with Mausi open, uninstalls without leaving anything behind, and doesn't touch the other Mouser | Pass on Windows |
 | Real Windows | The 50 crossings between two 4K monitors, 27″ and 31.5″ | Pass. Worst difference: 0.09 mm |
 
 ## Technology

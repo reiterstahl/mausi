@@ -11,7 +11,7 @@ LittleBigMouse has been around since 2015 and far more people use it. Mausi was 
 - **Mausi**, if you want the cursor to cross straight and then forget about it.
 - **LittleBigMouse**, if you also want border resistance, wrapping from the last screen to the first, excluding programs, or controlling your monitors' brightness and color, or if you use Linux.
 
-The 0.5.0 we measured was still called Mouser: it is this same program, and 1.0.0 crosses the same way.
+The 0.5.0 we measured was still called Mouser: it is this same program, before the name change.
 
 ## What each one does
 

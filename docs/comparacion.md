@@ -11,7 +11,7 @@ LittleBigMouse existe desde 2015 y lo usa muchísima más gente. Mausi nació en
 - **Mausi**, si querés que el cursor cruce derecho y olvidarte.
 - **LittleBigMouse**, si además querés resistencia en los bordes, dar la vuelta de la última pantalla a la primera, excluir programas, manejar el brillo y el color de los monitores, o si usás Linux.
 
-La 0.5.0 que medimos todavía se llamaba Mouser: es este mismo programa, y la 1.0.0 cruza igual.
+La 0.5.0 que medimos todavía se llamaba Mouser: es este mismo programa, antes de cambiar de nombre.
 
 ## Qué hace cada uno
 

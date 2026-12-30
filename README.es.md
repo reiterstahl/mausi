@@ -67,7 +67,7 @@ La versión está al lado del logo, y en el menú del icono junto al reloj.
 - **Medidas reales:** lee el tamaño que informa cada monitor, y se puede corregir de a una décima de pulgada.
 - **Línea guía:** para emparejar a ojo, sin regla ni cinta métrica. Las rayas cada 5 cm muestran además si las diagonales están bien.
 - **Cruza donde Windows no deja:** si en tu mesa hay una pantalla al lado, se puede pasar, aunque en el acomodo de Windows ahí no se toquen.
-- **Bordes sin pantalla al lado:** el cursor se queda, aunque más lejos haya otra. Es cómodo para agarrar una barra de desplazamiento. Si preferís, puede saltar a la pantalla más cercana.
+- **Bordes sin pantalla al lado:** el cursor se queda, aunque más lejos haya otra. Es cómodo para agarrar una barra de desplazamiento. Si preferís, puede saltar a la pantalla más cercana. Aun así, en las esquinas se queda, para que llegues a la equis de un tirón; un poco más abajo, salta.
 - **Varios escritorios:** recuerda un acomodo para cada conjunto de monitores, y otro si girás alguno. Al enchufarlos vuelve el que corresponde.
 - **No molesta a los juegos:** si encierran o esconden el cursor, Mausi no interviene.
 - **Dedo, lápiz y escritorio remoto** quedan como siempre.
@@ -101,7 +101,7 @@ Por ahora:
 
 **¿Y LittleBigMouse,** el programa más conocido para esto? [Acá está qué hace cada uno y cuánto pesa](docs/comparacion.md).
 
-**¿Usabas Mouser?** Es este mismo programa: hasta la 0.5.0 se llamó así. El instalador de Mausi desinstala Mouser y conserva tu acomodo y el inicio con Windows. Si usás el archivo suelto, abrí `mausi.exe` una vez, y ya podés borrar `mouser.exe`.
+**¿Usabas Mouser?** Es este mismo programa: hasta la 0.6.0 se llamó así. El instalador de Mausi desinstala Mouser y conserva tu acomodo y el inicio con Windows. Si usás el archivo suelto, abrí `mausi.exe` una vez, y ya podés borrar `mouser.exe`.
 
 [El otro Mouser](https://github.com/TomBadash/Mouser), que configura los botones de los mouse Logitech, es otro programa. Mausi no toca nada suyo.
 
@@ -167,13 +167,14 @@ La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,
 | Escritorios al azar | 3.000, de dos a cinco pantallas de tamaños distintos: siempre cruza derecho, no salta huecos y ninguna pantalla queda inalcanzable | Pasa |
 | Fallas a propósito | Windows rechaza el enganche o lo quita sin avisar, no se puede guardar, el relevo no arranca | Se recupera, en Wine |
 | Con el botón apretado | Los mismos 50 cruces, como al arrastrar una ventana | Pasa en Wine |
+| Salto y esquinas | Tres tirones hacia la equis del monitor vertical, y después bajar empujando al otro | Pasa en Wine: se queda en la equis y más abajo salta |
 | Cursor encerrado | Un programa lo encierra en un monitor, como hacen los juegos, y Mausi lo respeta | Pasa en Wine. Falta con juegos reales |
 | Idiomas | Se cambia desde el menú, se recuerda, y la diagonal acepta punto y coma | Pasa en Wine |
 | Sesión | Pausar y reactivar muy rápido, y desbloquear con la línea guía abierta | Pasa en Wine |
 | Monitor desenchufado | Al volver, vuelve su acomodo | Pasa en Wine |
 | Como una persona | Escribe diagonales, arrastra pantallas, usa la línea guía, guarda y cancela, esconde la ventana y la vuelve a abrir | Pasa en Wine |
 | Cerrar y reabrir la ventana | Sigue un solo Mausi en segundo plano, con el mismo acomodo | Pasa en Wine y en Windows |
-| Instalador | Reemplaza a la 0.4.0 y a la 0.5.0, cuando se llamaba Mouser, actualiza con Mausi abierto, se desinstala sin dejar nada y no toca el otro Mouser | Pasa en Windows |
+| Instalador | Reemplaza a la 0.4.0 y a la 0.6.0, cuando se llamaba Mouser, actualiza con Mausi abierto, se desinstala sin dejar nada y no toca el otro Mouser | Pasa en Windows |
 | Windows de verdad | Los 50 cruces entre dos monitores 4K, de 27″ y 31,5″ | Pasa. Peor diferencia: 0,09 mm |
 
 ## Tecnología

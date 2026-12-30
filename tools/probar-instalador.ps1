@@ -1,5 +1,5 @@
 # Instala, actualiza y desinstala Mausi en un Windows real. Viene de cuando se llamaba Mouser: de la 0.4.0, un archivo
-# suelto, y de la 0.5.0, con instalador. Al lado hay otro programa que también se llama Mouser, y no se puede tocar.
+# suelto, y de la 0.6.0, con instalador. Al lado hay otro programa que también se llama Mouser, y no se puede tocar.
 # Cierra el Mausi abierto y BORRA su configuración: es para una máquina de pruebas.
 param([Parameter(Mandatory)][string]$Instalador, [Parameter(Mandatory)][string]$Suelto,
   [Parameter(Mandatory)][string]$Viejo, [Parameter(Mandatory)][string]$InstaladorViejo)
@@ -85,13 +85,13 @@ Bien 'ni su configuracion' (-not (Test-Path $propia))
 Bien 'el otro Mouser quedo intacto' ((Inicio 'Mouser') -eq $delOtro -and (Test-Path "$ajena\config.json"))
 Limpiar
 
-Write-Host '== el instalador, con la 0.5.0 instalada y abierta'
+Write-Host '== el instalador, con la 0.6.0 instalada y abierta'
 $r = Correr $InstaladorViejo
 $null = New-Item "$propia\Mouser" -ItemType Directory -Force
 Set-Content "$propia\Mouser\mouser.ini" "pausado = no`nsaltar = si`nidioma = es"
 Set-ItemProperty $run Centeran.Mouser "`"$anterior\mouser.exe`" --segundo-plano"
 Start-Process "$anterior\mouser.exe" '--segundo-plano'
-Bien 'la 0.5.0 esta instalada y abierta' ($r -eq 0 -and (Test-Path $fichaVieja) -and (Esperar { Solo "$anterior\mouser.exe" })); Start-Sleep 1
+Bien 'la 0.6.0 esta instalada y abierta' ($r -eq 0 -and (Test-Path $fichaVieja) -and (Esperar { Solo "$anterior\mouser.exe" })); Start-Sleep 1
 Bien 'se instala' ((Instalar) -eq 0)
 Bien 'cierra Mouser y abre Mausi' (Esperar { Solo $exe })
 Bien 'trae el acomodo' (Esperar { (Trajo) -and -not (Test-Path "$propia\Mouser") })

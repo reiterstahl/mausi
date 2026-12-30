@@ -124,6 +124,21 @@ fn main() {
         println!("encerrado: quedó en {quedo:?}");
         std::process::exit(!der.contiene(quedo) as i32);
     }
+    if modo == "esquina" {
+        // A la equis del de la izquierda, de un tirón; después, bajar empujando hacia la derecha.
+        let equis = (izq.r.right - 1, izq.r.top);
+        let mut bien = true;
+        for (dx, dy) in [(12, -12), (60, -40), (150, -200)] {
+            poner(izq.r.right - 400, izq.r.top + 500);
+            (0..150).for_each(|_| mover(dx, dy));
+            let quedo = donde();
+            (0..100).for_each(|_| mover(3, 9));
+            let bajo = donde();
+            println!("({dx}, {dy}): quedó en {quedo:?}, la equis es {equis:?}; al bajar, {bajo:?}");
+            bien &= quedo == equis && der.contiene(bajo);
+        }
+        std::process::exit(!bien as i32);
+    }
     let boton = |que| unsafe {
         let mi = MOUSEINPUT { dwFlags: que, ..Default::default() };
         SendInput(
@@ -150,7 +165,9 @@ fn main() {
             }
             let llego = donde();
             let altura = de.altura(y);
-            let hay = saltar || altura >= a.arriba - 3.0 && altura <= a.abajo + 3.0;
+            // Con el salto, a menos de 15 mm de una esquina se queda.
+            let esquina = altura - de.arriba < 15.0 || de.abajo - altura < 15.0;
+            let hay = saltar && !esquina || altura >= a.arriba - 3.0 && altura <= a.abajo + 3.0;
             let cruzo = a.contiene(llego);
             let bien = if hay {
                 let error = (a.altura(llego.1) - altura.clamp(a.arriba, a.abajo)).abs();
