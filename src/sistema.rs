@@ -1,25 +1,29 @@
 //! Archivos, registro y bibliotecas de Windows.
 
+use crate::paquete;
 use nucleo::config::Config;
 use nucleo::idioma::Idioma;
 use std::ffi::c_void;
 use std::io;
 use std::path::PathBuf;
 use std::sync::LazyLock;
-use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND};
+use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, WPARAM};
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
 use windows::Win32::Graphics::Direct2D::*;
 use windows::Win32::Graphics::DirectWrite::*;
 use windows::Win32::System::LibraryLoader::*;
 use windows::Win32::System::Registry::*;
 use windows::Win32::System::Threading::*;
+use windows::Win32::UI::WindowsAndMessaging::{
+    FindWindowW, GetWindowThreadProcessId, PostMessageW, WM_DESTROY,
+};
 use windows::core::{
     BOOL, Error, GUID, HRESULT, HSTRING, Interface, PCSTR, PCWSTR, PWSTR, Result, s, w,
 };
 
 type Funcion = unsafe extern "system" fn() -> isize;
 
-/// Carga una función recién al usarla, y solo desde System32: una DLL plantada junto a Mouser no se
+/// Carga una función recién al usarla, y solo desde System32: una DLL plantada junto a Mausi no se
 /// carga nunca. De paso, mientras está en segundo plano no ocupa memoria con lo de dibujar.
 fn funcion(dll: PCWSTR, nombre: PCSTR) -> Result<Funcion> {
     unsafe {
@@ -79,25 +83,48 @@ pub fn idioma_de_windows() -> Idioma {
     Idioma::de_windows(unsafe { GetUserDefaultUILanguage() })
 }
 
-fn archivo_en(carpeta: &str) -> io::Result<PathBuf> {
+fn carpeta(nombre: &str) -> io::Result<PathBuf> {
     let base = std::env::var_os("APPDATA").ok_or(io::ErrorKind::NotFound)?;
-    Ok(PathBuf::from(base).join(carpeta).join("mouser.ini"))
+    Ok(PathBuf::from(base).join(nombre))
 }
 
 fn archivo() -> io::Result<PathBuf> {
-    archivo_en("Centeran\\Mouser")
+    carpeta("Centeran\\Mausi").map(|c| c.join("mausi.ini"))
 }
 
-/// Donde estaba hasta la 0.4. Otro programa que también se llama Mouser usa esa misma carpeta.
-fn archivo_viejo() -> io::Result<PathBuf> {
-    archivo_en("Mouser")
+/// Mausi se llamó Mouser hasta la 0.5, y hasta la 0.4 usó la misma carpeta que otro programa que también se llama así.
+const CARPETAS_VIEJAS: [&str; 2] = ["Centeran\\Mouser", "Mouser"];
+
+fn archivos_viejos() -> impl Iterator<Item = PathBuf> {
+    CARPETAS_VIEJAS.iter().filter_map(|c| carpeta(c).ok().map(|c| c.join("mouser.ini")))
 }
 
-/// Trae lo que dejó la 0.4 o anterior, sin tocar nada del otro Mouser: el acomodo y el inicio con Windows.
+/// Cierra al Mouser que siga abierto: con los dos, cada uno corregiría lo que ya corrigió el otro. Guarda cada
+/// cambio al hacerlo, así que no se pierde nada.
+fn cerrar_a_mouser() {
+    unsafe {
+        let Ok(h) = FindWindowW(w!("MouserVentana"), None) else { return };
+        let mut cual = 0;
+        GetWindowThreadProcessId(h, Some(&mut cual));
+        let proceso = OpenProcess(PROCESS_SYNCHRONIZE, false, cual);
+        // WM_CLOSE solo esconde la ventana.
+        _ = PostMessageW(Some(h), WM_DESTROY, WPARAM(0), LPARAM(0));
+        if let Ok(p) = proceso {
+            WaitForSingleObject(p, 1500);
+            _ = CloseHandle(p);
+        }
+    }
+}
+
+/// Trae lo que dejó Mouser, el acomodo y el inicio con Windows, sin tocar nada del otro programa que se llama así.
 pub fn mudarse() {
-    if let (Ok(nuevo), Ok(viejo)) = (archivo(), archivo_viejo())
+    cerrar_a_mouser();
+    if paquete::es() {
+        return; // desde un paquete, lo de afuera se puede leer pero no cambiar
+    }
+    if let Ok(nuevo) = archivo()
         && !nuevo.exists()
-        && viejo.exists()
+        && let Some(viejo) = archivos_viejos().find(|a| a.exists())
     {
         let (a, de) = (nuevo.parent().expect("tiene carpeta"), viejo.parent());
         if std::fs::create_dir_all(a).and_then(|_| std::fs::rename(&viejo, &nuevo)).is_ok() {
@@ -105,17 +132,19 @@ pub fn mudarse() {
             _ = std::fs::remove_dir(de.expect("tiene carpeta"));
         }
     }
-    // El otro Mouser se anota con el mismo nombre, pero sin este parámetro.
-    if inicio(NOMBRE_VIEJO).is_some_and(|orden| orden.ends_with(EN_SEGUNDO_PLANO))
-        && iniciar_con_windows(true).is_ok()
-    {
-        _ = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, NOMBRE_VIEJO) };
+    // El otro Mouser se anota como «Mouser», pero sin este parámetro.
+    for nombre in [w!("Centeran.Mouser"), w!("Mouser")] {
+        if inicio(nombre).is_some_and(|orden| orden.ends_with(EN_SEGUNDO_PLANO))
+            && iniciar_con_windows(true).is_ok()
+        {
+            _ = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, nombre) };
+        }
     }
 }
 
 pub fn leer_config() -> Config {
-    let leer = |a: io::Result<PathBuf>| a.and_then(std::fs::read);
-    let texto = leer(archivo()).or_else(|_| leer(archivo_viejo())).unwrap_or_default();
+    let texto = archivo().ok().into_iter().chain(archivos_viejos());
+    let texto = texto.flat_map(std::fs::read).next().unwrap_or_default();
     Config::leer(&String::from_utf8_lossy(&texto))
 }
 
@@ -126,8 +155,7 @@ pub fn guardar_config(c: &Config) -> io::Result<()> {
 }
 
 const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-const NOMBRE: PCWSTR = w!("Centeran.Mouser");
-const NOMBRE_VIEJO: PCWSTR = w!("Mouser");
+const NOMBRE: PCWSTR = w!("Centeran.Mausi");
 const EN_SEGUNDO_PLANO: &str = "\" --segundo-plano";
 
 /// La orden anotada para iniciar con Windows.
@@ -150,11 +178,19 @@ fn orden_de_inicio() -> Option<HSTRING> {
     Some(HSTRING::from(orden))
 }
 
-/// Abre otro Mouser en segundo plano, que le avisa a `ventana` cuando ya está trabajando.
+/// Abre otro Mausi en segundo plano, que le avisa a `ventana` cuando ya está trabajando.
 pub fn relevar(ventana: HWND, prueba: bool) -> Option<HANDLE> {
     let prueba = if prueba { " --prueba" } else { "" };
+    abrir_otro(&format!(" --relevo={}{prueba}", ventana.0 as usize))
+}
+
+pub fn abrir_en_segundo_plano() -> bool {
+    abrir_otro("").inspect(|p| _ = unsafe { CloseHandle(*p) }).is_some()
+}
+
+fn abrir_otro(parametros: &str) -> Option<HANDLE> {
     let mut orden: Vec<u16> = orden_de_inicio()?.to_vec();
-    orden.extend(format!(" --relevo={}{prueba}\0", ventana.0 as usize).encode_utf16());
+    orden.extend(format!("{parametros}\0").encode_utf16());
     let como = STARTUPINFOW { cb: size_of::<STARTUPINFOW>() as u32, ..Default::default() };
     let mut nuevo = PROCESS_INFORMATION::default();
     unsafe {
@@ -167,18 +203,25 @@ pub fn relevar(ventana: HWND, prueba: bool) -> Option<HANDLE> {
 }
 
 pub fn inicia_con_windows() -> bool {
+    if paquete::es() {
+        return paquete::inicia_con_windows();
+    }
     unsafe { RegGetValueW(HKEY_CURRENT_USER, RUN, NOMBRE, RRF_RT_REG_SZ, None, None, None).is_ok() }
 }
 
-pub fn iniciar_con_windows(si: bool) -> Result<()> {
+/// Devuelve `false` si la persona lo apagó en Windows, y solo ahí se puede volver a encender.
+pub fn iniciar_con_windows(si: bool) -> Result<bool> {
+    if paquete::es() {
+        return paquete::iniciar_con_windows(si);
+    }
     unsafe {
         if !si {
-            return RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, NOMBRE).ok();
+            return RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, NOMBRE).ok().map(|_| true);
         }
         let orden = orden_de_inicio().ok_or_else(Error::empty)?;
         let bytes = (orden.len() as u32 + 1) * 2;
         let datos = Some(orden.as_ptr().cast());
-        RegSetKeyValueW(HKEY_CURRENT_USER, RUN, NOMBRE, REG_SZ.0, datos, bytes).ok()
+        RegSetKeyValueW(HKEY_CURRENT_USER, RUN, NOMBRE, REG_SZ.0, datos, bytes).ok().map(|_| true)
     }
 }
 

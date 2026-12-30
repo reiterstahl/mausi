@@ -1,0 +1,14 @@
+{
+  "es": [
+    ["Cruzá derecho. Aparecé derecho.", "El cursor pasa de un monitor a otro a la misma altura."],
+    ["Acomodá las pantallas como están en tu mesa", "Mausi ya sabe cuánto mide cada una. Vos las ponés en su lugar."],
+    ["Emparejalas a ojo, sin cinta métrica", "Una línea atraviesa todas las pantallas. Si sigue derecho, está listo."],
+    ["También con tres pantallas, o con la notebook", "Recuerda un acomodo para cada conjunto de monitores."]
+  ],
+  "en": [
+    ["Cross straight. Land straight.", "The cursor moves between monitors at the same height."],
+    ["Arrange the screens as they are on your desk", "Mausi already knows how big each one is. You put them in place."],
+    ["Line them up by eye, no tape measure", "One line runs across every screen. When it looks straight, you're done."],
+    ["Three screens or a laptop work too", "It remembers one arrangement for each set of monitors."]
+  ]
+}

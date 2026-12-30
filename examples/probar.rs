@@ -1,10 +1,10 @@
-//! Mueve el ratón como lo haría una mano y mide dónde aparece al cruzar. Necesita `mouser --prueba`
+//! Mueve el ratón como lo haría una mano y mide dónde aparece al cruzar. Necesita `mausi --prueba`
 //! funcionando, dos monitores de costado y un acomodo ya guardado.
 //!
-//! A propósito no usa nada del código de Mouser: si compartieran las cuentas, un error en ellas no se vería.
+//! A propósito no usa nada del código de Mausi: si compartieran las cuentas, un error en ellas no se vería.
 //!
 //! `probar` mide 50 cruces. `probar jaula` encierra el cursor en un monitor, como hacen los juegos, y
-//! comprueba que Mouser lo respete. `probar menu` abre el menú del icono y `probar desbloqueo` avisa que se
+//! comprueba que Mausi lo respete. `probar menu` abre el menú del icono y `probar desbloqueo` avisa que se
 //! desbloqueó la sesión. `probar reabrir` cierra la ventana y la pide enseguida. `probar boton` cruza con el botón apretado, como al arrastrar.
 
 #[cfg(not(windows))]
@@ -76,10 +76,10 @@ fn main() {
     };
     if let Some((mensaje, w, l)) = aviso {
         unsafe {
-            let h = FindWindowW(w!("MouserVentana"), None).expect("Mouser no está abierto");
+            let h = FindWindowW(w!("MausiVentana"), None).expect("Mausi no está abierto");
             PostMessageW(Some(h), mensaje, WPARAM(w), LPARAM(l)).unwrap();
             if modo == "reabrir" {
-                // Como un segundo Mouser que se abre justo en medio del relevo.
+                // Como un segundo Mausi que se abre justo en medio del relevo.
                 std::thread::sleep(Duration::from_millis(5));
                 PostMessageW(Some(h), WM_APP + 2, WPARAM(0), LPARAM(0)).unwrap();
             }
@@ -98,7 +98,7 @@ fn main() {
         rs.iter().map(|r| (r.left, r.top, r.right, r.bottom)).collect::<Vec<_>>()
     );
     let archivo = std::path::PathBuf::from(std::env::var_os("APPDATA").unwrap())
-        .join("Centeran/Mouser/mouser.ini");
+        .join("Centeran/Mausi/mausi.ini");
     let texto = std::fs::read_to_string(archivo).unwrap_or_default();
     println!("{texto}");
     let saltar = texto.contains("saltar = si");

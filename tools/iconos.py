@@ -1,14 +1,14 @@
-"""Hace los iconos de Mouser y la imagen del instalador con los trazos de arte/mouser-fondo-oscuro.svg: `python3 tools/iconos.py`.
+"""Hace los iconos de Mausi, los logos de la Microsoft Store y la imagen del instalador con los trazos de arte/mausi-fondo-oscuro.svg: `python3 tools/iconos.py`.
 
-De 32 píxeles para arriba, la «o» con el cursor. En la bandeja, donde no se distinguiría, solo el cursor.
+De 32 píxeles para arriba, la «a» con el cursor. En la bandeja, donde no se distinguiría, solo el cursor.
 """
 import re
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 raiz = Path(__file__).parent.parent
-caminos = re.findall(r'\bd="([^"]+)"', (raiz / "arte/mouser-fondo-oscuro.svg").read_text())
-LETRA_O, ESTELA, CURSOR = caminos[1], caminos[6], caminos[7]
+caminos = re.findall(r'\bd="([^"]+)"', (raiz / "arte/mausi-fondo-oscuro.svg").read_text())
+LETRA_A, ESTELA, CURSOR = caminos[1], caminos[5], caminos[6]
 TINTA, ROJO, GRIS = "#16181D", "#FF4F2E", "#9AA0AB"
 
 
@@ -63,15 +63,15 @@ def icono(lado, pausa):
         cursor(0.455, 0.555, 0.0268, 2, 0)
     else:
         d.rounded_rectangle([0, 0, n - 1, n - 1], 0.22 * n, TINTA)
-        k, (cx, cy) = 0.0074, (191, 58.5)  # la «o» ocupa casi tres cuartos del ancho
-        for i, f in enumerate(figuras(LETRA_O)):
+        k, (cx, cy) = 0.0074, (191.5, 58.5)  # la «a» ocupa casi tres cuartos del ancho
+        for i, f in enumerate(figuras(LETRA_A)):
             q = [((0.5 + (x - cx) * k) * n, (0.5 + (y - cy) * k) * n) for x, y in f]
             d.polygon(q, TINTA if i else (GRIS if pausa else "#FFFFFF"))
-        cursor(0.5 + (192 - cx) * k, 0.5 + (58 - cy) * k, k, 2, 3)
+        cursor(0.5 + (190 - cx) * k, 0.5 + (58 - cy) * k, k, 2, 3)
     return im.resize((lado, lado), Image.LANCZOS)
 
 
-for nombre, pausa in (("mouser", False), ("pausa", True)):
+for nombre, pausa in (("mausi", False), ("pausa", True)):
     fotos = [icono(l, pausa) for l in (256, 128, 64, 48, 40, 32, 24, 20, 16)]
     fotos[0].save(raiz / f"recursos/{nombre}.ico", append_images=fotos[1:], sizes=[f.size for f in fotos])
     muestra = Image.new("RGB", (620, 270), "#777777")
@@ -88,3 +88,23 @@ costado = Image.new("RGB", (328, 628), TINTA)
 logo = icono(208, False)
 costado.paste(logo, (60, 210), logo)
 costado.save(raiz / "instalador/costado.bmp")
+
+# Los de la Microsoft Store. El mosaico lleva aire alrededor; los demás, no.
+logos = raiz / "tienda/logos"
+logos.mkdir(parents=True, exist_ok=True)
+
+
+def con_aire(lado, aire):
+    im = Image.new("RGBA", (lado, lado))
+    im.paste(icono(lado - 2 * aire, False), (aire, aire))
+    return im
+
+
+for escala in (100, 125, 150, 200, 400):
+    for nombre, lado, aire in (("StoreLogo", 50, 0), ("Square44x44Logo", 44, 0), ("Square150x150Logo", 150, 27)):
+        foto = con_aire(round(lado * escala / 100), round(aire * escala / 100))
+        foto.save(logos / f"{nombre}.scale-{escala}.png", optimize=True)
+for lado in (16, 20, 24, 32, 40, 48, 64, 256):
+    for placa in ("", "_altform-unplated", "_altform-lightunplated"):
+        icono(lado, False).save(logos / f"Square44x44Logo.targetsize-{lado}{placa}.png", optimize=True)
+icono(300, False).save(raiz / "tienda/ficha/icono.png", optimize=True)

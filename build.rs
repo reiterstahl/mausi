@@ -11,7 +11,7 @@ fn main() {
             format!("VERSION={version}"),
             format!("VERSION_NUMERO={},0", version.replace('.', ",")),
         ];
-        embed_resource::compile("recursos/mouser.rc", embed_resource::ParamsMacros(&macros))
+        embed_resource::compile("recursos/mausi.rc", embed_resource::ParamsMacros(&macros))
             .manifest_required()
             .expect("no se pudieron incluir los iconos y el manifiesto");
     }

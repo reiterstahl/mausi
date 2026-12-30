@@ -1,6 +1,6 @@
-"""Reúne en un archivo las licencias de todo lo que va dentro de Mouser.
+"""Reúne en un archivo las licencias de todo lo que va dentro de Mausi.
 
-`licencias.py [paquete objetivo salida]`; sin nada, las de Windows, dentro de mouser-compilar.
+`licencias.py [paquete objetivo salida]`; sin nada, las de Windows, dentro de mausi-compilar.
 """
 
 import os
@@ -8,7 +8,7 @@ import pathlib
 import subprocess
 import sys
 
-PAQUETE, OBJETIVO, SALIDA = sys.argv[1:] or ("mouser", "x86_64-pc-windows-gnu", "dist/LICENCIAS.txt")
+PAQUETE, OBJETIVO, SALIDA = sys.argv[1:] or ("mausi", "x86_64-pc-windows-gnu", "dist/LICENCIAS.txt")
 cargo = pathlib.Path(os.environ.get("CARGO_HOME") or pathlib.Path.home() / ".cargo")
 registro = next((cargo / "registry/src").iterdir())
 arbol = subprocess.run(
@@ -18,14 +18,14 @@ arbol = subprocess.run(
 ).stdout
 paquetes = sorted({linea.replace(" (*)", "") for linea in arbol.splitlines() if linea})
 
-partes = ["Mouser es software libre, bajo la licencia GPL-3.0 (ver LICENSE).\n"
-          "Mouser is free software under the GPL-3.0 license (see LICENSE).\n",
-          "Mouser incluye las siguientes bibliotecas de código abierto.\n"
-          "Mouser includes the following open source libraries.\n"]
+partes = ["Mausi es software libre, bajo la licencia GPL-3.0 (ver LICENSE).\n"
+          "Mausi is free software under the GPL-3.0 license (see LICENSE).\n",
+          "Mausi incluye las siguientes bibliotecas de código abierto.\n"
+          "Mausi includes the following open source libraries.\n"]
 textos: dict[str, list[str]] = {}
 for p in paquetes:
     nombre, licencia = p.split("|")
-    if nombre.startswith("mouser"):
+    if nombre.startswith("mausi"):
         continue
     crate, version = nombre.split(" ")[:2]
     partes.append(f"  {crate} {version[1:]}  ({licencia})")

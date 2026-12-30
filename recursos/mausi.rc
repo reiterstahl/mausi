@@ -1,9 +1,9 @@
 #pragma code_page(65001)
 #define TEXTO_(x) #x
 #define TEXTO(x) TEXTO_(x)
-1 ICON "mouser.ico"
+1 ICON "mausi.ico"
 2 ICON "pausa.ico"
-1 24 "mouser.manifest"
+1 24 "mausi.manifest"
 
 1 VERSIONINFO
 FILEVERSION VERSION_NUMERO
@@ -15,9 +15,9 @@ BEGIN
   BEGIN
     BLOCK "080A04B0"
     BEGIN
-      VALUE "FileDescription", "Mouser"
-      VALUE "ProductName", "Mouser"
-      VALUE "OriginalFilename", "mouser.exe"
+      VALUE "FileDescription", "Mausi"
+      VALUE "ProductName", "Mausi"
+      VALUE "OriginalFilename", "mausi.exe"
       VALUE "FileVersion", TEXTO(VERSION)
       VALUE "ProductVersion", TEXTO(VERSION)
     END

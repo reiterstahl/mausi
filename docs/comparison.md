@@ -1,19 +1,21 @@
-# Mouser and LittleBigMouse
+# Mausi and LittleBigMouse
 
 **English** · [Español](comparacion.md)
 
-[LittleBigMouse](https://github.com/mgth/LittleBigMouse) and Mouser solve the same problem: making the cursor cross between monitors at its real height, not wherever the pixels put it. Both are free and open source, under the GPL-3.0 license.
+[LittleBigMouse](https://github.com/mgth/LittleBigMouse) and Mausi solve the same problem: making the cursor cross between monitors at its real height, not wherever the pixels put it. Both are free and open source, under the GPL-3.0 license.
 
-LittleBigMouse has been around since 2015 and far more people use it. Mouser was born in December 2026 and does one thing. We make Mouser and we wrote this comparison, so it also covers what the other one does better and what we did not measure.
+LittleBigMouse has been around since 2015 and far more people use it. Mausi was born in December 2026 and does one thing. We make Mausi and we wrote this comparison, so it also covers what the other one does better and what we did not measure.
 
 ## Which one to choose
 
-- **Mouser**, if you want the cursor to cross straight and then forget about it.
+- **Mausi**, if you want the cursor to cross straight and then forget about it.
 - **LittleBigMouse**, if you also want border resistance, wrapping from the last screen to the first, excluding programs, or controlling your monitors' brightness and color, or if you use Linux.
+
+The 0.5.0 we measured was still called Mouser: it is this same program, and 1.0.0 crosses the same way.
 
 ## What each one does
 
-| | Mouser 0.5.0 | LittleBigMouse 5.6.0 |
+| | Mausi 0.5.0 | LittleBigMouse 5.6.0 |
 |---|---|---|
 | Crossing at the same physical height | Yes | Yes |
 | Arranging by dragging, using the size each monitor reports | Yes | Yes |
@@ -33,7 +35,7 @@ LittleBigMouse has been around since 2015 and far more people use it. Mouser was
 
 Measured on December 30, 2026 on the same machine, one of GitHub's running Windows Server 2025, over three rounds.
 
-| | Mouser 0.5.0 | LittleBigMouse 5.6.0 |
+| | Mausi 0.5.0 | LittleBigMouse 5.6.0 |
 |---|---:|---:|
 | Download | 0.5 MB | 26.7 MB |
 | Installed | 4 files, 0.7 MB | 152 files, 87 MB |
@@ -41,18 +43,18 @@ Measured on December 30, 2026 on the same machine, one of GitHub's running Windo
 | Memory with the window open | 11 MB | 156 to 164 MB |
 | Memory with the window closed | 1.9 MB | 157 to 162 MB |
 
-This is private memory. **LittleBigMouse's engine is as light as Mouser: 1.7 MB.** The rest is its control panel, which has to stay open next to the clock for it to work.
+This is private memory. **LittleBigMouse's engine is as light as Mausi: 1.7 MB.** The rest is its control panel, which has to stay open next to the clock for it to work.
 
-The numbers change with a dedicated graphics card. On our test PC, Mouser takes 5.4 MB in the background and 66 MB with the window open. We did not measure LittleBigMouse there.
+The numbers change with a dedicated graphics card. On our test PC, Mausi takes 5.4 MB in the background and 66 MB with the window open. We did not measure LittleBigMouse there.
 
 With the mouse still, the processor time either one uses is negligible.
 
 ## Installation and connections
 
-| | Mouser 0.5.0 | LittleBigMouse 5.6.0 |
+| | Mausi 0.5.0 | LittleBigMouse 5.6.0 |
 |---|---|---|
 | Installer | Optional, for your user only | For the whole PC, with administrator rights |
-| WinGet | Under review | Yes |
+| WinGet | Not yet | Yes |
 | Code signing | No | No |
 | Public record that the file comes from the code | Yes | We did not find one |
 | Internet connections | None | Looks for new versions on GitHub. You can turn it off |
@@ -61,7 +63,7 @@ With the mouse still, the processor time either one uses is negligible.
 ## What we did not compare
 
 - **Crossing accuracy, delay, and processor use while the mouse moves.** The test machine has a single monitor, so there are no crossings to measure. We have no reason to say that one crosses better than the other.
-- **Games, three or more monitors, laptops with a dock, and remote desktop.** LittleBigMouse has years of real cases there, and Mouser has almost none.
+- **Games, three or more monitors, laptops with a dock, and remote desktop.** LittleBigMouse has years of real cases there, and Mausi has almost none.
 
 ## If you try both
 
@@ -69,6 +71,6 @@ Don't run them at the same time: both move the cursor. They also come with the s
 
 ## Where this comes from
 
-LittleBigMouse's [code](https://github.com/mgth/LittleBigMouse/tree/v5.6.0), [documentation](https://littlebigmouse.mgth.fr/docs/) and [privacy policy](https://github.com/mgth/LittleBigMouse/blob/master/PRIVACY.md), and Mouser's code.
+LittleBigMouse's [code](https://github.com/mgth/LittleBigMouse/tree/v5.6.0), [documentation](https://littlebigmouse.mgth.fr/docs/) and [privacy policy](https://github.com/mgth/LittleBigMouse/blob/master/PRIVACY.md), and Mausi's code.
 
-Is something wrong or out of date? [Let us know](https://github.com/reiterstahl/mouser/issues) and we will fix it.
+Is something wrong or out of date? [Let us know](https://github.com/reiterstahl/mausi/issues) and we will fix it.

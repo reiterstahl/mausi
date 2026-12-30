@@ -1,6 +1,7 @@
-# Usa Mouser en un Windows real y mide cuánta memoria ocupa después de cada cosa. Con un solo monitor alcanza.
-# Cierra el Mouser que esté abierto y BORRA su configuración: es para una máquina de pruebas.
-param([Parameter(Mandatory)][string]$Exe, [int]$TopeMB = 6)
+# Usa Mausi en un Windows real y mide cuánta memoria ocupa después de cada cosa. Con un solo monitor alcanza.
+# Cierra el Mausi que esté abierto y BORRA su configuración: es para una máquina de pruebas.
+# Con el paquete de la Store, -Exe es el instalado y -Ini, el que queda dentro del paquete.
+param([Parameter(Mandatory)][string]$Exe, [int]$TopeMB = 6, [string]$Ini = "$env:APPDATA\Centeran\Mausi\mausi.ini")
 $ErrorActionPreference = 'Stop'
 Add-Type -ReferencedAssemblies System.Drawing @'
 using System; using System.Drawing; using System.Runtime.InteropServices;
@@ -12,7 +13,7 @@ public static class V {
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
   [DllImport("user32.dll")] static extern void keybd_event(byte v, byte s, uint f, IntPtr e);
   struct R { public int a, b, c, d; }
-  static IntPtr H { get { return FindWindowW("MouserVentana", null); } }
+  static IntPtr H { get { return FindWindowW("MausiVentana", null); } }
   public static uint Proceso() { uint p; GetWindowThreadProcessId(H, out p); return p; }
   public static bool Visible() { return H != IntPtr.Zero && IsWindowVisible(H); }
   public static void Mandar(uint m, int l) { PostMessageW(H, m, IntPtr.Zero, (IntPtr)l); }
@@ -26,7 +27,6 @@ public static class V {
   }
 }
 '@
-$ini = "$env:APPDATA\Centeran\Mouser\mouser.ini"
 $fallas = 0
 function Esperar([scriptblock]$que, [int]$segundos = 8) {
   $t = [Diagnostics.Stopwatch]::StartNew()
@@ -46,7 +46,7 @@ function Memoria([string]$cuando) {
 $MOSTRAR = 0x8002; $BANDEJA = 0x8001; $CERRAR = 0x10; $CLIC_DERECHO = 0x205
 $ATAJO = [byte[]](0x11, 0x12, 0x10, 0x4D)
 
-Get-Process mouser -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process mausi -ErrorAction SilentlyContinue | Stop-Process -Force
 Remove-Item $ini -ErrorAction SilentlyContinue
 $Exe = (Resolve-Path $Exe).Path
 Write-Host "== $Exe, $((Get-Item $Exe).VersionInfo.FileVersion)"
@@ -69,7 +69,7 @@ foreach ($i in 1..3) {
   $null = Memoria "ventana abierta ($i)"
   if ($i -eq 1) { [V]::Foto("$PWD\ventana.png") }
   [V]::Mandar($CERRAR, 0)
-  Bien "al cerrarla lo releva otro ($i)" (Esperar { $p = [V]::Proceso(); $p -ne 0 -and $p -ne $antes -and @(Get-Process mouser).Count -eq 1 })
+  Bien "al cerrarla lo releva otro ($i)" (Esperar { $p = [V]::Proceso(); $p -ne 0 -and $p -ne $antes -and @(Get-Process mausi).Count -eq 1 })
   # El viejo lo suelta y el nuevo lo toma.
   [V]::Teclas($ATAJO); Bien "el nuevo tiene el atajo: pausa ($i)" (Esperar { Select-String 'pausado = si' $ini -Quiet } 4)
   [V]::Teclas($ATAJO); Bien "y reactiva ($i)" (Esperar { Select-String 'pausado = no' $ini -Quiet } 4)
@@ -77,6 +77,6 @@ foreach ($i in 1..3) {
 }
 [V]::Mandar($BANDEJA, $CLIC_DERECHO); Start-Sleep 1
 [V]::Teclas([byte[]](0x26)); [V]::Teclas([byte[]](0x0D))
-Bien 'se sale desde el menu' (Esperar { @(Get-Process mouser -ErrorAction SilentlyContinue).Count -eq 0 })
-Get-Process mouser -ErrorAction SilentlyContinue | Stop-Process -Force
+Bien 'se sale desde el menu' (Esperar { @(Get-Process mausi -ErrorAction SilentlyContinue).Count -eq 0 })
+Get-Process mausi -ErrorAction SilentlyContinue | Stop-Process -Force
 exit $fallas

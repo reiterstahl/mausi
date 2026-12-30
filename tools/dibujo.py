@@ -22,7 +22,7 @@ def panel(x0, nombre, color, corregido):
     abajo = A[1] - SUBE
     arriba = abajo - B[1]
     sale = arriba + ARRIBA
-    # Windows conserva los píxeles que hay hasta la esquina emparejada; Mouser, los milímetros.
+    # Windows conserva los píxeles que hay hasta la esquina emparejada; Mausi, los milímetros.
     llega = sale if corregido else abajo - (abajo - sale) / k32 * k27
     r = [f'<text x="{x0}" y="38" fill="{color}" font-size="21" font-weight="600">{nombre}</text>']
     r.append(caja(0, 0, A).format(*p(0, 0), A[0] * E - 2, A[1] * E))
@@ -41,7 +41,7 @@ def panel(x0, nombre, color, corregido):
 
 ancho = 1000
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {ancho} 345" role="img" '
-       'font-family="Segoe UI, system-ui, sans-serif"><title>Windows / Mouser</title>'
+       'font-family="Segoe UI, system-ui, sans-serif"><title>Windows / Mausi</title>'
        f'<rect width="{ancho}" height="345" rx="18" fill="{TINTA}"/>'
-       + panel(32, "Windows", SUAVE, False) + panel(524, "Mouser", ROJO, True) + "</svg>\n")
+       + panel(32, "Windows", SUAVE, False) + panel(524, "Mausi", ROJO, True) + "</svg>\n")
 (Path(__file__).parent.parent / "docs/img/cruce.svg").write_text(svg)

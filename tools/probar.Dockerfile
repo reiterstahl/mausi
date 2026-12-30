@@ -17,4 +17,4 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       xserver-xorg-core xserver-xorg-video-dummy x11-xserver-utils openbox && rm -rf /var/lib/apt/lists/*
 ENV HOME=/casa WINEDEBUG=-all
 RUN mkdir -p /casa
-COPY xorg.conf /etc/mouser-xorg.conf
+COPY xorg.conf /etc/mausi-xorg.conf
