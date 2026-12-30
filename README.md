@@ -67,7 +67,7 @@ The version is next to the logo, and in the menu of the icon next to the clock.
 - **Real sizes:** it reads the size each monitor reports, and you can correct it by a tenth of an inch.
 - **Guide line:** line them up by eye, with no ruler or tape measure. The marks every 5 cm also show whether the diagonals are right.
 - **Crosses where Windows won't:** if there is a screen next to it on your desk, you can get there, even if they don't touch at that point in the Windows arrangement.
-- **Edges with no screen beside them:** the cursor stays, even if there is another one farther away. That is handy for grabbing a scroll bar. If you prefer, it can jump to the nearest screen.
+- **Edges with no screen beside them:** the cursor stays, even if there is another one farther away. That is handy for grabbing a scroll bar. If you prefer, it can jump to the nearest screen. Even then it stops at the corners, so you can flick to the close button; a little farther down, it jumps.
 - **Several desks:** it remembers one arrangement for each set of monitors, and another if you rotate one. Plug them in and the right one comes back.
 - **Leaves games alone:** if a game confines or hides the cursor, Mouser stays out of it.
 - **Touch, pen and remote desktop** work as always.

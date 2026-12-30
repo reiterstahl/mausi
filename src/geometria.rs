@@ -64,6 +64,10 @@ const CONTACTO: f64 = 20.0;
 /// Hasta qué separación dos pantallas cuentan como vecinas. Es menos de lo que mide cualquiera: en un
 /// hueco más grande podría haber otra.
 const SEPARACION: f64 = 40.0;
+/// Cuánto borde, desde cada esquina, queda sin salto: ahí están la equis y el botón Inicio.
+const ESQUINA: f64 = 15.0;
+/// Hasta dónde llega eso cuando el cursor va hacia la esquina y toca el borde antes.
+const HACIA_LA_ESQUINA: f64 = 60.0;
 
 impl Pantalla {
     pub fn mm_por_px(&self) -> f64 {
@@ -180,6 +184,22 @@ fn vecino(
     mejor.map(|(_, i)| i)
 }
 
+/// Si el cursor sale por una esquina, o va camino a ella. Ahí no se salta: se queda al alcance lo que hay.
+fn en_esquina(p: &Px, k: f64, lado: Lado, desde: (i32, i32), hacia: (i32, i32)) -> bool {
+    let (dx, dy) = (hacia.0 as f64 - desde.0 as f64, hacia.1 as f64 - desde.1 as f64);
+    // Lo que avanza a lo largo del borde, lo que empuja contra él, y dónde lo toca.
+    let (a_lo_largo, empuje, donde, largo) = match lado {
+        Lado::Izquierda | Lado::Derecha => (dy, dx.abs(), hacia.1 as f64 - p.y as f64, p.alto),
+        Lado::Arriba | Lado::Abajo => (dx, dy.abs(), hacia.0 as f64 - p.x as f64, p.ancho),
+    };
+    let (largo, donde) = (largo as f64 * k, donde * k);
+    let cerca = |falta: f64, se_acerca: f64| {
+        let alcance = if se_acerca * 2.0 >= empuje { HACIA_LA_ESQUINA } else { ESQUINA };
+        falta <= alcance.min(largo / 4.0)
+    };
+    cerca(donde, -a_lo_largo) || cerca(largo - donde, a_lo_largo)
+}
+
 /// Decide un movimiento. `desde` es donde está el cursor; `hacia`, donde Windows lo quiere poner,
 /// que puede caer fuera de todos los monitores.
 pub fn mover(ps: &[Pantalla], desde: (i32, i32), hacia: (i32, i32), saltar: bool) -> Paso {
@@ -190,6 +210,8 @@ pub fn mover(ps: &[Pantalla], desde: (i32, i32), hacia: (i32, i32), saltar: bool
     }
     let lado = salida(&de.px, desde, hacia);
     let (x, y) = de.a_mm(hacia);
+    let frena = saltar && en_esquina(&de.px, de.mm_por_px(), lado, desde, hacia);
+    let saltar = saltar && !frena;
     if let Some(b) = vecino(ps, a, lado, (x, y), saltar) {
         let b = &ps[b];
         // Lo que se pasó del borde se recorre del otro lado, sin contar la separación entre los dos.
@@ -213,10 +235,12 @@ pub fn mover(ps: &[Pantalla], desde: (i32, i32), hacia: (i32, i32), saltar: bool
                 Lado::Abajo => b.px.abajo() > de.px.abajo(),
             }
     });
-    if !windows_cruza {
+    let (x, y) = de.px.acotar(hacia);
+    // Si se pasa de la esquina por los dos lados, tampoco se sabe a cuál lo mandaría Windows.
+    let por_la_punta = frena && x != hacia.0 && y != hacia.1;
+    if !windows_cruza && !por_la_punta {
         return Paso::Libre;
     }
-    let (x, y) = de.px.acotar(hacia);
     Paso::A(x, y)
 }
 
@@ -459,13 +483,46 @@ mod pruebas {
         ps[1].y = ps[0].y + 80.0;
         // Arriba del todo del de 27, a la derecha no hay nada: se queda, pero sigue bajando y subiendo.
         assert_eq!(mover(&ps, (-1, -1200), (9, -1190), false), Paso::A(-1, -1190));
-        // Con el salto encendido, va a la esquina más cercana.
-        assert_eq!(mover(&ps, (-1, -1200), (9, -1200), true), Paso::A(8, 0));
+        // Con el salto encendido, va al punto más cercano.
+        assert_eq!(mover(&ps, (-1, -1000), (9, -1000), true), Paso::A(8, 0));
         // El borde del escritorio es cosa de Windows.
         assert_eq!(mover(&ps, (3839, 50), (3850, 50), false), Paso::Libre);
         assert_eq!(mover(&ps, (3839, 50), (3850, 50), true), Paso::Libre);
         assert_eq!(mover(&ps, (100, 100), (200, 200), false), Paso::Libre);
         assert_eq!(mover(&ps, (9000, 9000), (0, 0), false), Paso::Libre);
+    }
+
+    /// Mueve el cursor como lo haría Windows, de a un paso, y cuenta dónde queda.
+    fn andar(ps: &[Pantalla], mut en: (i32, i32), paso: (i32, i32), veces: usize) -> (i32, i32) {
+        for _ in 0..veces {
+            let hacia = (en.0 + paso.0, en.1 + paso.1);
+            en = match mover(ps, en, hacia, true) {
+                Paso::A(x, y) => (x, y),
+                Paso::Libre => ps.iter().find(|p| p.px.contiene(en)).unwrap().px.acotar(hacia),
+            };
+        }
+        en
+    }
+
+    #[test]
+    fn con_el_salto_las_esquinas_frenan() {
+        let mut ps = rolo();
+        ps[1].y = ps[0].y + 80.0;
+        // A la equis del vertical, despacio o de un tirón, y toque antes el costado o el borde de arriba.
+        for paso in [(3, -3), (40, -60), (60, -30), (200, -300), (900, -900)] {
+            for x in [-1500, -700, -200] {
+                assert_eq!(andar(&ps, (x, -900), paso, 600), (-1, -1230), "{paso:?} desde {x}");
+            }
+        }
+        // Ya en la esquina, seguir empujando no lo saca de ahí.
+        assert_eq!(andar(&ps, (-1, -1230), (50, 0), 20), (-1, -1230));
+        // Más abajo salta, venga de la esquina o de adentro.
+        let (x, _) = andar(&ps, (-1, -1230), (4, 10), 12);
+        assert!(x >= 0, "bajando desde la esquina salta: {x}");
+        assert!(matches!(mover(&ps, (-1, -1100), (9, -1100), true), Paso::A(8, 0)));
+        // En las otras esquinas, igual. Y donde hay pantalla al lado, la esquina no frena.
+        assert_eq!(andar(&ps, (-300, 2300), (50, 50), 100), (-1, 2609));
+        assert!(andar(&ps, (20, 0), (-5, -2), 6).0 < 0 && andar(&ps, (20, 2159), (-5, 2), 6).0 < 0);
     }
 
     #[test]
@@ -573,7 +630,9 @@ mod pruebas {
         for y in [100, 2100] {
             assert_eq!(mover(&ps, (3839, y), (3845, y), false), Paso::A(3839, y), "de a, en {y}");
             assert_eq!(mover(&ps, (7680, y), (7674, y), false), Paso::A(7680, y), "de c, en {y}");
-            // Con el salto, va a la más cercana, que es la del medio.
+        }
+        // Con el salto, va a la más cercana, que es la del medio.
+        for y in [150, 2000] {
             let Paso::A(x, _) = mover(&ps, (3839, y), (3845, y), true) else { panic!() };
             assert!(ps[1].px.contiene((x, y)));
         }
@@ -663,6 +722,20 @@ mod pruebas {
                         );
                     }
                 }
+            }
+            // Con el salto, por algún lado del borde se sale siempre: las esquinas nunca lo tapan todo.
+            for (i, a) in ps.iter().enumerate() {
+                let (p, medio) = (a.px, (a.px.x + a.px.ancho / 2, a.px.y + a.px.alto / 2));
+                let sale = [
+                    ((p.x, medio.1), (p.x - 4, medio.1)),
+                    ((p.derecha() - 1, medio.1), (p.derecha() + 3, medio.1)),
+                    ((medio.0, p.y), (medio.0, p.y - 4)),
+                    ((medio.0, p.abajo() - 1), (medio.0, p.abajo() + 3)),
+                ];
+                let sale = sale.into_iter().any(|(desde, hacia)| {
+                    matches!(mover(&ps, desde, hacia, true), Paso::A(x, y) if !p.contiene((x, y)))
+                });
+                assert!(sale, "de {i} no se sale con el salto: {vuelta}");
             }
             // De cualquiera se llega a todas las que tienen camino.
             for _ in 0..ps.len() {

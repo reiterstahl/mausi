@@ -67,7 +67,7 @@ La versión está al lado del logo, y en el menú del icono junto al reloj.
 - **Medidas reales:** lee el tamaño que informa cada monitor, y se puede corregir de a una décima de pulgada.
 - **Línea guía:** para emparejar a ojo, sin regla ni cinta métrica. Las rayas cada 5 cm muestran además si las diagonales están bien.
 - **Cruza donde Windows no deja:** si en tu mesa hay una pantalla al lado, se puede pasar, aunque en el acomodo de Windows ahí no se toquen.
-- **Bordes sin pantalla al lado:** el cursor se queda, aunque más lejos haya otra. Es cómodo para agarrar una barra de desplazamiento. Si preferís, puede saltar a la pantalla más cercana.
+- **Bordes sin pantalla al lado:** el cursor se queda, aunque más lejos haya otra. Es cómodo para agarrar una barra de desplazamiento. Si preferís, puede saltar a la pantalla más cercana. Aun así, en las esquinas se queda, para que llegues a la equis de un tirón; un poco más abajo, salta.
 - **Varios escritorios:** recuerda un acomodo para cada conjunto de monitores, y otro si girás alguno. Al enchufarlos vuelve el que corresponde.
 - **No molesta a los juegos:** si encierran o esconden el cursor, Mouser no interviene.
 - **Dedo, lápiz y escritorio remoto** quedan como siempre.
