@@ -412,6 +412,27 @@ mod pruebas {
         assert!((ps[1].mm_por_px() / ps[0].mm_por_px() - 31.5 / 27.0).abs() < 1e-9);
     }
 
+    /// Contra lo que publica el fabricante del panel, no contra nuestras cuentas.
+    #[test]
+    fn coincide_con_la_ficha_del_fabricante() {
+        // ASUS PA279CDV: 589,97 × 332,93 mm. ASUS XG32UCWMG: 696,6 × 391,8 mm.
+        let pro = pantalla("pro", 0, 0, 2160, 3840, 26.7);
+        let rog = pantalla("rog", 0, 0, 3840, 2160, 31.5);
+        for (medida, ficha) in
+            [(pro.ancho(), 332.93), (pro.alto(), 589.97), (rog.ancho(), 696.6), (rog.alto(), 391.8)]
+        {
+            // La diagonal se anota con un decimal: hasta 0,05 pulgadas de diferencia, 0,2 %.
+            assert!((medida / ficha - 1.0).abs() < 0.003, "{medida:.1} contra {ficha}");
+        }
+        // Con los bordes de arriba parejos, el centro del ROG cae a 195,9 mm, que en el otro es la fila
+        // 3840 × 195,9 / 589,97 = 1275.
+        let (mut izq, mut der) = (pro, rog);
+        izq.px.x = -2160;
+        (izq.x, der.x) = (-izq.ancho(), 0.0);
+        let Paso::A(_, y) = mover(&[izq, der], (1, 1080), (-3, 1080), false) else { panic!() };
+        assert!((y - 1275).abs() <= 5, "fila {y}");
+    }
+
     #[test]
     fn cruza_a_la_misma_altura_en_todo_el_borde() {
         let mut ps = rolo();

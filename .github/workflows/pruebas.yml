@@ -1,0 +1,100 @@
+# Compila Mouser, lo usa en Wine con dos monitores virtuales y lo abre en un Windows real.
+name: Pruebas
+on:
+  workflow_dispatch:
+  pull_request:
+    paths-ignore: ["**.md", "docs/**"]
+  push:
+    branches: [main, "v[0-9]*"]
+    paths-ignore: ["**.md", "docs/**"]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Formato, pruebas, clippy y compilación
+        run: |
+          tools/compilar.sh
+          mkdir entrega; cp dist/* target/compilar/x86_64-pc-windows-gnu/release/examples/probar.exe entrega/
+          sha256sum dist/mouser.exe | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mouser
+          path: entrega
+          if-no-files-found: error
+          retention-days: 14
+
+  wine:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # De a pocas: comparten cuatro procesadores, y las que fallan a propósito miran el reloj.
+        escenas: ["cruces ventana sistema aspecto", "idiomas sesion relevo", "fallas rechazo", "sordo disco"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mouser
+          path: dist
+      - name: Usarlo como una persona
+        env:
+          ESCENAS: ${{ matrix.escenas }}
+        run: |
+          mkdir -p target/compilar/x86_64-pc-windows-gnu/release/examples
+          mv dist/probar.exe target/compilar/x86_64-pc-windows-gnu/release/examples/
+          read -ra escenas <<<"$ESCENAS"; tools/probar.sh "${escenas[@]}"
+      - name: Guardar las capturas si algo falló
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas-${{ strategy.job-index }}
+          path: .cache/humo
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 5
+
+  # Tiene un solo monitor: acá no se prueban los cruces, sino la ventana, el relevo, el atajo y la memoria.
+  windows:
+    needs: compilar
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mouser
+          path: dist
+      - name: Usarlo en Windows
+        shell: powershell
+        run: tools/probar-windows.ps1 -Exe dist/mouser.exe
+      - name: TEMPORAL, comparar con las anteriores
+        if: always()
+        shell: powershell
+        run: |
+          foreach ($v in '0.2.1', '0.3.0') {
+            mkdir $v | Out-Null; curl.exe -sL -o $v/mouser.exe https://github.com/reiterstahl/mouser/releases/download/v$v/mouser.exe
+            powershell -File tools/probar-windows.ps1 -Exe $v/mouser.exe -SoloMedir
+          }
+      - name: Guardar la captura
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: captura-de-windows
+          path: ventana.png
+          if-no-files-found: ignore
+          retention-days: 5
