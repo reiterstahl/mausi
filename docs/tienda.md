@@ -13,7 +13,7 @@ El paquete lleva el mismo `mausi.exe` que el instalador. Mausi se da cuenta de q
 - **Un solo permiso especial, `runFullTrust`.** Lo necesita cualquier programa de Windows clásico, y Mausi mira el mouse con uno de sus enganches.
 - **Viene sin iniciar con Windows.** Lo enciende la persona, igual que con el instalador.
 - **Cuando lo abre Windows, se releva enseguida.** La tarea no puede decirle que arranque sin ventana. Para saber que fue Windows, Mausi tiene que cargar bibliotecas que ocupan memoria; entonces abre otro en segundo plano, que no las carga, y se va.
-- **Quien viene de Mouser conserva el acomodo.** El paquete puede leer el archivo viejo pero no cambiarlo, así que Mouser queda instalado. Conviene desinstalarlo: mientras tanto, Mausi lo cierra cada vez que arranca.
+- **Quien viene de Mouser conserva el acomodo.** El paquete puede leer el archivo viejo pero no cambiarlo, así que Mouser queda instalado. Conviene desinstalarlo, pero no molesta: Mausi lo cierra al arrancar, y si Mouser se abre después, se va solo.
 - **El paquete se sube sin firmar.** Lo firma Microsoft al aprobarlo. Esa firma no sirve para el instalador de GitHub.
 
 ## Armarlo

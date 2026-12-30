@@ -59,6 +59,8 @@ Start-Process (Resolve-Path $Viejo).Path '--segundo-plano'; $null = Esperar { Ge
 Bien 'se abre desde el menu Inicio' (Abrir)
 Bien 'corre dentro del paquete' ([T]::Familia() -eq $familia)
 Bien 'cierra a Mouser' (-not (Get-Process mouser -ErrorAction Ignore))
+$r = Start-Process (Resolve-Path $Viejo).Path '--segundo-plano' -PassThru
+Bien 'si Mouser arranca despues, se va solo' ($r.WaitForExit(10000) -and [T]::Familia() -eq $familia)
 [T]::Foto("$PWD\tienda-1-abierto.png")
 [T]::Clic(700, 584)
 Bien 'habia traido el acomodo de Mouser, y lo cambia' (Esperar { (Test-Path $ini) -and (Select-String 'saltar = no' $ini -Quiet) -and (Select-String 'idioma = es' $ini -Quiet) })

@@ -341,6 +341,9 @@ pub fn ejecutar(segundo_plano: bool, relevo: Option<usize>, prueba: Prueba) {
             }
             return;
         }
+        // Mausi se llamó Mouser. Con esto, cualquier Mouser que se abra después cree que ya hay otro y se va: con
+        // los dos, la pausa de uno no frenaría al otro.
+        let _tampoco_mouser = CreateMutexW(None, false, w!("Local\\MouserUnico"));
         sistema::mudarse();
         if let Err(e) = arrancar(segundo_plano, relevo, prueba) {
             let t = HSTRING::from(format!(

@@ -51,6 +51,8 @@ Start-Process $Suelto '--segundo-plano'
 Bien 'trae el acomodo a su carpeta' (Esperar { Trajo })
 Bien 'la carpeta vieja, vacía, se va' (Esperar { -not (Test-Path $ajena) })
 Bien 'el inicio con Windows pasa a su nombre' (Esperar { (Inicio 'Centeran.Mausi') -eq "`"$Suelto`" --segundo-plano" -and -not (Inicio 'Mouser') })
+$r = Start-Process $Viejo -PassThru
+Bien 'si despues se abre Mouser, se va solo' ($r.WaitForExit(10000) -and (Solo $Suelto))
 
 Write-Host '== el instalador, con la 0.4.0 abierta y el otro Mouser en la misma carpeta'
 Limpiar; Dejar04 $true
