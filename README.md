@@ -18,9 +18,9 @@ A tiny Windows app with one obsession: your cursor moves from one monitor to the
 
 Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and **[Pidi](https://github.com/reiterstahl/pidi)**, the PDF reader.
 
-**[⬇ Download Mouser 0.5.0 for Windows (460 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.5.0/Instalar-Mouser-0.5.0.exe)**
+**[⬇ Download Mouser 0.6.0 for Windows (460 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.6.0/Instalar-Mouser-0.6.0.exe)**
 
-Or [just `mouser.exe`](https://github.com/reiterstahl/mouser/releases/download/v0.5.0/mouser.exe), with nothing to install.
+Or [just `mouser.exe`](https://github.com/reiterstahl/mouser/releases/download/v0.6.0/mouser.exe), with nothing to install.
 
 [All versions](https://github.com/reiterstahl/mouser/releases)
 
@@ -88,7 +88,7 @@ Nearly all of what the window takes is the graphics card's driver. When you clos
 
 ## Status
 
-**Version 0.5.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
+**Version 0.6.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
 
 For now:
 
@@ -165,6 +165,7 @@ The test sets up two virtual 4K monitors, a 27″ one in portrait and a 31.5″ 
 | Random desks | 3,000 of them, with two to five screens of different sizes: it always crosses straight, never jumps a gap, and no screen is out of reach | Pass |
 | Deliberate failures | Windows refuses the hook or removes it without notice, settings can't be saved, the replacement process doesn't start | Recovers, under Wine |
 | With the button held | The same 50 crossings, as when dragging a window | Pass under Wine |
+| Jumping and corners | Three flicks to the close button of the portrait monitor, then moving down while pushing towards the other | Pass under Wine: it stays on the button, and jumps farther down |
 | Confined cursor | A program confines it to one monitor, as games do, and Mouser respects it | Pass under Wine. Real games still to be tested |
 | Languages | It changes from the menu, is remembered, and the diagonal takes a point or a comma | Pass under Wine |
 | Session | Pausing and resuming very fast, and unlocking with the guide line open | Pass under Wine |

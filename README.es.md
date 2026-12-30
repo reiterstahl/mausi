@@ -18,9 +18,9 @@ Una app mínima para Windows con una sola obsesión: que el cursor pase de un mo
 
 De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imágenes, y **[Pidi](https://github.com/reiterstahl/pidi)**, el lector de PDF.
 
-**[⬇ Descargar Mouser 0.5.0 para Windows (460 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.5.0/Instalar-Mouser-0.5.0.exe)**
+**[⬇ Descargar Mouser 0.6.0 para Windows (460 KB)](https://github.com/reiterstahl/mouser/releases/download/v0.6.0/Instalar-Mouser-0.6.0.exe)**
 
-O [solo `mouser.exe`](https://github.com/reiterstahl/mouser/releases/download/v0.5.0/mouser.exe), sin instalar nada.
+O [solo `mouser.exe`](https://github.com/reiterstahl/mouser/releases/download/v0.6.0/mouser.exe), sin instalar nada.
 
 [Todas las versiones](https://github.com/reiterstahl/mouser/releases)
 
@@ -88,7 +88,7 @@ Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al c
 
 ## Estado
 
-**Versión 0.5.0**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
+**Versión 0.6.0**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
 
 Por ahora:
 
@@ -165,6 +165,7 @@ La prueba arma dos monitores 4K virtuales, uno de 27″ en vertical y uno de 31,
 | Escritorios al azar | 3.000, de dos a cinco pantallas de tamaños distintos: siempre cruza derecho, no salta huecos y ninguna pantalla queda inalcanzable | Pasa |
 | Fallas a propósito | Windows rechaza el enganche o lo quita sin avisar, no se puede guardar, el relevo no arranca | Se recupera, en Wine |
 | Con el botón apretado | Los mismos 50 cruces, como al arrastrar una ventana | Pasa en Wine |
+| Salto y esquinas | Tres tirones hacia la equis del monitor vertical, y después bajar empujando al otro | Pasa en Wine: se queda en la equis y más abajo salta |
 | Cursor encerrado | Un programa lo encierra en un monitor, como hacen los juegos, y Mouser lo respeta | Pasa en Wine. Falta con juegos reales |
 | Idiomas | Se cambia desde el menú, se recuerda, y la diagonal acepta punto y coma | Pasa en Wine |
 | Sesión | Pausar y reactivar muy rápido, y desbloquear con la línea guía abierta | Pasa en Wine |
