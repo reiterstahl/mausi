@@ -10,7 +10,7 @@ Mouser sees mouse movements in order to correct them. It doesn't store them, nev
 
 ## Checking a download
 
-GitHub builds the published `mouser.exe` from this repository and keeps a public record of it. With the [GitHub CLI](https://cli.github.com), from version 0.4.0 on:
+GitHub builds the published `mouser.exe` from this repository and keeps a public record of it. To check Mouser 0.4.0 or later, use an up-to-date [GitHub CLI](https://cli.github.com):
 
 ```
 gh attestation verify mouser.exe --repo reiterstahl/mouser
@@ -30,7 +30,7 @@ Mouser ve los movimientos del mouse para corregirlos. No los guarda, nunca se co
 
 ### Comprobar una descarga
 
-GitHub compila el `mouser.exe` publicado desde este repositorio y deja constancia pública. Con la [herramienta de GitHub](https://cli.github.com), desde la versión 0.4.0:
+GitHub compila el `mouser.exe` publicado desde este repositorio y deja constancia pública. Para comprobar Mouser 0.4.0 o posterior, usá la [herramienta de GitHub](https://cli.github.com) actualizada:
 
 ```
 gh attestation verify mouser.exe --repo reiterstahl/mouser
