@@ -59,4 +59,4 @@ dos monitores, varios monitores, multimonitor, alinear monitores, cursor, mouse,
 
 ## Novedades de esta versión
 
-Vacías en el primer envío: Microsoft lo pide así.
+Si todavía tenés Mouser, el nombre anterior de Mausi, y se abre después, ahora se cierra solo. Así nunca corrigen el cursor los dos a la vez.

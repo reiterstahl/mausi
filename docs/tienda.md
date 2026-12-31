@@ -63,4 +63,11 @@ El paquete queda en el artefacto `paquete-para-la-tienda`, y las capturas, en `c
 
 ## Después
 
-Cada versión nueva: subir el número en `Cargo.toml`, correr el trabajo y agregar el paquete a un envío nuevo. La Store no acepta dos veces el mismo número.
+Mausi está [en la Store](https://apps.microsoft.com/detail/9PMVHH9ML7RH) desde el 31 de diciembre de 2026.
+
+Cada versión nueva:
+
+1. Subir el número en `Cargo.toml`. La Store no acepta dos veces el mismo.
+2. Escribir «Novedades de esta versión» en las dos fichas.
+3. Correr el trabajo **Tienda** y bajar `paquete-para-la-tienda`.
+4. En Partner Center, empezar un envío nuevo, cambiar el paquete en **Packages** y pegar las novedades en cada idioma, en **What's new in this version**.

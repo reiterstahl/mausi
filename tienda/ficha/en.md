@@ -59,4 +59,4 @@ dual monitor, multi monitor, align monitors, mouse cursor, vertical monitor, mix
 
 ## What's new in this version
 
-Empty on the first submission: Microsoft asks for it that way.
+If you still have Mouser, Mausi's previous name, and it opens later, it now closes by itself. That way the two never correct the cursor at the same time.
