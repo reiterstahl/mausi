@@ -18,6 +18,13 @@ Una app mínima para Windows con una sola obsesión: que el cursor pase de un mo
 
 De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imágenes, y **[Pidi](https://github.com/reiterstahl/pidi)**, el lector de PDF.
 
+<a href="https://apps.microsoft.com/detail/9PMVHH9ML7RH">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/es%20light.svg">
+    <img src="https://get.microsoft.com/images/es%20dark.svg" width="180" alt="Descargar desde Microsoft Store">
+  </picture>
+</a>
+
 **[⬇ Descargar Mausi 1.0.0 para Windows (470 KB)](https://github.com/reiterstahl/mausi/releases/download/v1.0.0/Instalar-Mausi-1.0.0.exe)**
 
 O [solo `mausi.exe`](https://github.com/reiterstahl/mausi/releases/download/v1.0.0/mausi.exe), sin instalar nada.
@@ -92,10 +99,10 @@ Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al c
 
 Por ahora:
 
-- **No tiene firma digital**, así que SmartScreen puede mostrar una advertencia: «Más información» y después «Ejecutar de todas formas».
+- **La descarga de GitHub no tiene firma digital**, así que SmartScreen puede mostrar una advertencia: «Más información» y después «Ejecutar de todas formas». La de la [Microsoft Store](https://apps.microsoft.com/detail/9PMVHH9ML7RH) la firma Microsoft.
 - **Con una ventana de administrador al frente**, como el Administrador de tareas, el cursor cruza como siempre: Windows no les muestra el mouse a los programas comunes. Se evita abriendo Mausi también como administrador.
 
-**Para actualizarlo,** abrí el instalador nuevo: cierra Mausi, lo reemplaza y lo vuelve a abrir. Si usás el archivo suelto, salí desde el icono y reemplazalo. En los dos casos se conserva tu acomodo.
+**Para actualizarlo,** si vino de la Microsoft Store no hay que hacer nada: se encarga ella. Si no, abrí el instalador nuevo: cierra Mausi, lo reemplaza y lo vuelve a abrir. Si usás el archivo suelto, salí desde el icono y reemplazalo. En los dos casos se conserva tu acomodo.
 
 **Para sacarlo,** usá la Configuración de Windows, en Aplicaciones. Si usás el archivo suelto, desmarcá «Iniciar con Windows», salí desde el icono y borrá `mausi.exe` y la carpeta `%APPDATA%\Centeran\Mausi`.
 

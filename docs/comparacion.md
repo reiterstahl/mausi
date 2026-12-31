@@ -55,7 +55,7 @@ Con el mouse quieto, el procesador que usa cada uno es insignificante.
 |---|---|---|
 | Instalador | Opcional, para tu usuario | Para toda la PC, con permisos de administrador |
 | WinGet | Todavía no | Sí |
-| Firma digital | No | No |
+| Firma digital | Solo en la Microsoft Store, desde la 1.0.0 | No |
 | Constancia pública de que el archivo sale del código | Sí | No la encontramos |
 | Conexiones a Internet | Ninguna | Busca versiones nuevas en GitHub. Se puede apagar |
 | Estadísticas de uso | No junta | No junta |

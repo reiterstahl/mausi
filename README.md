@@ -18,6 +18,13 @@ A tiny Windows app with one obsession: your cursor moves from one monitor to the
 
 Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and **[Pidi](https://github.com/reiterstahl/pidi)**, the PDF reader.
 
+<a href="https://apps.microsoft.com/detail/9PMVHH9ML7RH">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg">
+    <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="180" alt="Download from the Microsoft Store">
+  </picture>
+</a>
+
 **[⬇ Download Mausi 1.0.0 for Windows (470 KB)](https://github.com/reiterstahl/mausi/releases/download/v1.0.0/Instalar-Mausi-1.0.0.exe)**
 
 Or [just `mausi.exe`](https://github.com/reiterstahl/mausi/releases/download/v1.0.0/mausi.exe), with nothing to install.
@@ -92,10 +99,10 @@ Nearly all of what the window takes is the graphics card's driver. When you clos
 
 For now:
 
-- **It is not code-signed**, so SmartScreen may show a warning: "More info", then "Run anyway".
+- **The GitHub download is not code-signed**, so SmartScreen may show a warning: "More info", then "Run anyway". The [Microsoft Store](https://apps.microsoft.com/detail/9PMVHH9ML7RH) version is signed by Microsoft.
 - **With an administrator window in front**, such as Task Manager, the cursor crosses the way it always did: Windows doesn't show the mouse to ordinary programs. Running Mausi as administrator too avoids it.
 
-**To update it,** run the new installer: it closes Mausi, replaces it and opens it again. If you use the loose file, exit from the icon and replace it. Your arrangement is kept either way.
+**To update it,** there is nothing to do if it came from the Microsoft Store: the Store takes care of it. Otherwise, run the new installer: it closes Mausi, replaces it and opens it again. If you use the loose file, exit from the icon and replace it. Your arrangement is kept either way.
 
 **To remove it,** use Windows Settings, under Apps. If you use the loose file, uncheck "Start with Windows", exit from the icon, and delete `mausi.exe` and the `%APPDATA%\Centeran\Mausi` folder.
 

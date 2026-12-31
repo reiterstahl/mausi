@@ -55,7 +55,7 @@ With the mouse still, the processor time either one uses is negligible.
 |---|---|---|
 | Installer | Optional, for your user only | For the whole PC, with administrator rights |
 | WinGet | Not yet | Yes |
-| Code signing | No | No |
+| Code signing | Only in the Microsoft Store, since 1.0.0 | No |
 | Public record that the file comes from the code | Yes | We did not find one |
 | Internet connections | None | Looks for new versions on GitHub. You can turn it off |
 | Usage statistics | None collected | None collected |
