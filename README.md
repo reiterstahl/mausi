@@ -25,9 +25,9 @@ Sibling of **[Zas](https://github.com/reiterstahl/zas)**, the image viewer, and 
   </picture>
 </a>
 
-**[⬇ Download Mausi 1.0.0 for Windows (470 KB)](https://github.com/reiterstahl/mausi/releases/download/v1.0.0/Instalar-Mausi-1.0.0.exe)**
+**[⬇ Download Mausi 1.0.1 for Windows (470 KB)](https://github.com/reiterstahl/mausi/releases/download/v1.0.1/Instalar-Mausi-1.0.1.exe)**
 
-Or [just `mausi.exe`](https://github.com/reiterstahl/mausi/releases/download/v1.0.0/mausi.exe), with nothing to install.
+Or [just `mausi.exe`](https://github.com/reiterstahl/mausi/releases/download/v1.0.1/mausi.exe), with nothing to install.
 
 [All versions](https://github.com/reiterstahl/mausi/releases)
 
@@ -95,7 +95,7 @@ Nearly all of what the window takes is the graphics card's driver. When you clos
 
 ## Status
 
-**Version 1.0.0**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
+**Version 1.0.1**, for 64-bit Windows 10 or later. It has been used on a PC with two 4K monitors, 27″ and 31.5″, and under Wine.
 
 For now:
 

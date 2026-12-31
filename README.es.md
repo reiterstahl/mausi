@@ -25,9 +25,9 @@ De la familia de **[Zas](https://github.com/reiterstahl/zas)**, el visor de imá
   </picture>
 </a>
 
-**[⬇ Descargar Mausi 1.0.0 para Windows (470 KB)](https://github.com/reiterstahl/mausi/releases/download/v1.0.0/Instalar-Mausi-1.0.0.exe)**
+**[⬇ Descargar Mausi 1.0.1 para Windows (470 KB)](https://github.com/reiterstahl/mausi/releases/download/v1.0.1/Instalar-Mausi-1.0.1.exe)**
 
-O [solo `mausi.exe`](https://github.com/reiterstahl/mausi/releases/download/v1.0.0/mausi.exe), sin instalar nada.
+O [solo `mausi.exe`](https://github.com/reiterstahl/mausi/releases/download/v1.0.1/mausi.exe), sin instalar nada.
 
 [Todas las versiones](https://github.com/reiterstahl/mausi/releases)
 
@@ -95,7 +95,7 @@ Casi todo lo que ocupa la ventana es el controlador de la tarjeta gráfica. Al c
 
 ## Estado
 
-**Versión 1.0.0**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
+**Versión 1.0.1**, para Windows 10 o posterior de 64 bits. Se usó en una PC con dos monitores 4K, de 27″ y 31,5″, y en Wine.
 
 Por ahora:
 
