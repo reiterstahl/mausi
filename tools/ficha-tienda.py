@@ -14,7 +14,7 @@ exportado, capturas, salida = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.arg
 FICHA = Path(__file__).parent.parent / "tienda/ficha"
 IDIOMAS = {"en-us": "en", "es": "es"}
 SECCIONES = ("Title", "ShortDescription", "Description", "Feature", "SearchTerm", "DesktopScreenshotCaption", "ReleaseNotes")
-LARGOS = {"ShortDescription": 270, "Description": 10000, "Feature": 200, "SearchTerm": 30, "DesktopScreenshotCaption": 200}
+LARGOS = {"ShortDescription": 270, "Description": 10000, "Feature": 200, "SearchTerm": 30, "DesktopScreenshotCaption": 200, "ReleaseNotes": 1500}
 LICENCIA = ("Mausi is free software, licensed under the GNU General Public License v3.0: "
             "https://github.com/reiterstahl/mausi/blob/main/LICENSE")
 
@@ -24,7 +24,7 @@ def leer(idioma):
     partes = re.split(r"^## .*\n", (FICHA / f"{idioma}.md").read_text("utf-8"), flags=re.M)[1:]
     assert len(partes) == len(SECCIONES), f"{idioma}.md: {len(partes)} secciones"
     s = dict(zip(SECCIONES, (p.strip() for p in partes)))
-    campos = {k: s[k] for k in ("Title", "ShortDescription", "Description")}
+    campos = {k: s[k] for k in ("Title", "ShortDescription", "Description", "ReleaseNotes")}
     for nombre, lista in (("Feature", re.findall(r"^- (.*)$", s["Feature"], re.M)), ("SearchTerm", s["SearchTerm"].split(", ")),
                           ("DesktopScreenshotCaption", re.findall(r"^- (.*)$", s["DesktopScreenshotCaption"], re.M))):
         campos |= {f"{nombre}{i}": t for i, t in enumerate(lista, 1)}
