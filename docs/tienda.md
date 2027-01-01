@@ -61,13 +61,36 @@ El paquete queda en el artefacto `paquete-para-la-tienda`, y las capturas, en `c
 >
 > No account is needed. Source code: https://github.com/reiterstahl/mausi
 
-## Después
+## Cada versión nueva
 
-Mausi está [en la Store](https://apps.microsoft.com/detail/9PMVHH9ML7RH) desde el 31 de diciembre de 2026.
+Mausi está [en la Store](https://apps.microsoft.com/detail/9PMVHH9ML7RH) desde el 31 de diciembre de 2026. Las versiones nuevas las manda GitHub con el trabajo [Subir a la tienda](../.github/workflows/subir-tienda.yml), sin ninguna clave: Microsoft confía en el entorno `tienda` de este repositorio, que solo puede usar `main`. Es un paso de [publicar una versión](publicar.md).
 
-Cada versión nueva:
+1. Escribir las novedades en la última sección de las fichas en [español](../tienda/ficha/es.md) y en [inglés](../tienda/ficha/en.md). Cuentan lo que cambió desde la versión que está **en la Store**, que puede ser más vieja que la de GitHub.
+2. Con el número nuevo ya en `main`, correr ahí el trabajo **Tienda** y anotar el número de la corrida:
 
-1. Subir el número en `Cargo.toml`. La Store no acepta dos veces el mismo.
-2. Escribir «Novedades de esta versión» en las dos fichas.
-3. Correr el trabajo **Tienda** y bajar `paquete-para-la-tienda`.
-4. En Partner Center, empezar un envío nuevo, cambiar el paquete en **Packages** y pegar las novedades en cada idioma, en **What's new in this version**.
+   ```sh
+   gh workflow run tienda.yml --ref main
+   gh run list -w tienda.yml -L 3
+   ```
+
+3. Armar el borrador, que todavía no se manda, y revisar en el registro el paquete y las novedades:
+
+   ```sh
+   gh workflow run subir-tienda.yml --ref main -f modo=borrador -f corrida=NUMERO
+   ```
+
+4. Con el visto bueno de quien mantiene Mausi **para esa versión**, mandarlo a Microsoft. Si lo aprueban, se publica solo:
+
+   ```sh
+   gh workflow run subir-tienda.yml --ref main -f modo=enviar -f corrida=NUMERO
+   ```
+
+5. Seguirlo hasta que diga `Published` con la versión nueva:
+
+   ```sh
+   gh workflow run subir-tienda.yml --ref main -f modo=comprobar
+   ```
+
+- **Cambia** el paquete, la descripción, las características y las novedades. Salen de los dos archivos y reemplazan lo que haya: si alguien cambió algo a mano en Partner Center, primero hay que pasarlo ahí.
+- **Queda igual** lo demás: nombre, descripción corta, términos de búsqueda, capturas, precio, edades y notas para quien certifica. Eso se cambia en Partner Center.
+- **Un borrador que armó GitHub no se edita en Partner Center**, porque después no se puede mandar desde acá. Si pasó, se borra ahí y se arma de nuevo.
